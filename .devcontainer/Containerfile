@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 FROM ubuntu:24.04
 
-# Tiny Tapeout / SKY130 environment
+# Tiny Tapeout / IHP SG13G2 environment
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PDK_ROOT=/ttsetup/pdk
-ENV PDK=sky130A
+ENV PDK=ihp-sg13g2
 
 # LibreLane version — update to match tt-gds-action/action.yml
-ARG LIBRELANE_TAG=3.0.3
+ARG LIBRELANE_TAG=3.0.14
 
 # Activate the Python venv for all shells and processes
 ENV VIRTUAL_ENV=/ttsetup/venv
