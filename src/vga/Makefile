@@ -15,18 +15,18 @@ SIM           ?= icarus
 TOPLEVEL_LANG ?= verilog
 
 # List of DUTs that have cocotb tests
-COCOTB_DUTS = vga_hvsync_generator vga_get_cell_idx vga_get_cell_type vga_get_pixel_color vga
+COCOTB_DUTS = vga_hvsync_generator vga_get_cell_idx vga_get_pixel_color vga
 
 # Require DUT for cocotb / cocotb_all, but NOT for clean
 ifeq ($(strip $(DUT)),)
 ifneq ($(MAKECMDGOALS),cocotb_all)
 ifneq ($(MAKECMDGOALS),clean)
-$(error You must specify DUT, e.g. 'make cocotb DUT=vga_get_cell_type')
+$(error You must specify DUT, e.g. 'make cocotb DUT=vga_get_cell_idx')
 endif
 endif
 endif
 
-VERILOG_SOURCES     = $(wildcard $(PWD)/*.sv)
+VERILOG_SOURCES     = $(wildcard $(PWD)/../vga*.sv)
 TOPLEVEL            = $(DUT)
 COCOTB_TEST_MODULES = test_$(DUT)
 COCOTB_RESULTS_FILE ?= results_$(DUT).xml

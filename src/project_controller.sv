@@ -13,13 +13,14 @@ module project_controller (
     input logic L_idle,
     input logic manual_reset,
 
-    /* Nog niet geïmplementeerd
+    /* Nog niet geÃ¯mplementeerd
     input logic resume,
     input logic pause,
     input logic reset,
     */
 
-    input logic start_stop_rise,
+    input logic start_rise,
+    input logic stop_rise,
 
     output logic L_reset,
     output logic nic_reset,
@@ -36,6 +37,12 @@ module project_controller (
   } state_e;
 
   state_e state;
+  logic stop_pending;
+  always_ff @(posedge clk or negedge reset_n) begin
+    if (!reset_n) stop_pending <= 1'b0;
+    else if (manual_reset || state != NEXT_ITER) stop_pending <= 1'b0;
+    else if (stop_rise) stop_pending <= 1'b1;
+  end
 
   always_ff @(posedge clk or negedge reset_n) begin : next_state_logic
     if (!reset_n) begin
@@ -44,18 +51,19 @@ module project_controller (
       state <= START;
     end else
       case (state)
-        START: if (start_stop_rise) state <= DISPLAY;
+        START: if (start_rise) state <= DISPLAY;
         DISPLAY: begin
-          if (start_stop_rise) begin
+          if (stop_rise) begin
             state <= PAUSE;
           end else if (next_iter) begin
             state <= NEXT_ITER;
           end
         end
-        NEXT_ITER: if (L_idle) state <= DISPLAY;
-        PAUSE: begin
-          if (start_stop_rise) state <= DISPLAY;
+        NEXT_ITER: if (L_idle) begin
+          if (stop_pending || stop_rise) state <= PAUSE;
+          else state <= DISPLAY;
         end
+        PAUSE: if (start_rise) state <= DISPLAY;
         default: state <= START;
       endcase
   end

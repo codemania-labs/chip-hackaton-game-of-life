@@ -8,8 +8,8 @@ import cocotb
 from cocotb.triggers import ClockCycles
 from pyCA import Grid, PyCA, READY, FIRING, DYING, BRAIN, RIPPLE, TORUS, BOUNDED
 
-ROWS = 12
-COLS = 16
+ROWS = 10
+COLS = 10
 
 
 async def reset(dut, mode, rule):

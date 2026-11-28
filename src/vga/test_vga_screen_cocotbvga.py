@@ -24,8 +24,8 @@ from cocotb_vga import VGACapture, TinyVGA, VGA_640x480_60
 # ---------------------------------------------------------------------------
 # Grid parameters (must match the `vga` module's NUM_COLS / NUM_ROWS)
 # ---------------------------------------------------------------------------
-NUM_COLS = 16
-NUM_ROWS = 12
+NUM_COLS = 10
+NUM_ROWS = 10
 LINE_SPACING = 4
 LINE_WIDTH = 1
 
@@ -119,8 +119,6 @@ def read_memory(col, row, frame):
 async def reset_dut(dut):
     """Reset the DUT. reset_n is active-low."""
     dut.reset_n.value = 0
-    dut.running.value = 1
-    dut.cursorpos.value = 0
     dut.cell_memory.value = 0
     for _ in range(5):
         await RisingEdge(dut.clk)

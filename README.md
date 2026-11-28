@@ -15,7 +15,7 @@
 
 ## Overview
 
-This Tiny Tapeout project implements two selectable cellular automata in SystemVerilog: Brian's Brain and organic ripple. A 10 × 10 grid evolves in hardware and is rendered as a 640 × 480 VGA signal. Use the cursor to edit cells, control the simulation speed and choose how the board behaves at its edges.
+This Tiny Tapeout project implements two selectable cellular automata in SystemVerilog: Brian's Brain and organic ripple. A 10 × 10 grid evolves in hardware and is rendered as a 640 × 480 VGA signal. Use the dedicated buttons to start or stop the simulation, control its speed and choose how the board behaves at its edges.
 
 | Grid | Display | Clock | Simulation speed |
 |:---:|:---:|:---:|:---:|
@@ -33,17 +33,16 @@ Connect buttons and a Tiny Tapeout VGA Pmod to the design. The pin assignments a
 
 | Input | Function |
 |:---|:---|
-| `ui_in[0..3]` | Move the cursor up, down, left or right |
-| `ui_in[4]` | Toggle the selected cell |
-| `ui_in[5]` | Start / pause |
-| `ui_in[6]` | Show / hide the cursor |
-| `ui_in[7]` | Toggle bounded / toroidal edges |
-| `uio_in[0..1]` | Increase / decrease simulation speed |
-| `uio_in[2]` | Reset the grid |
-| `uio_in[3]` | Select rule: Brian's Brain (0) / organic ripple (1) |
-| `uio_in[7]` | Testing mode |
+| ui_in[0] | Stop / pause |
+| ui_in[1] | Increase simulation speed |
+| ui_in[2] | Decrease simulation speed |
+| ui_in[3] | Reset the grid |
+| ui_in[4] | Testing mode |
+| ui_in[5] | Start / resume |
+| ui_in[6] | Rule select: 0 for Brain, 1 for Ripple |
+| ui_in[7] | Toggle bounded / torus edges |
 
-Buttons are debounced; enable the cursor to edit the grid. Testing mode is intended for simulation.
+Buttons are debounced. Testing mode is intended for simulation.
 
 ## Architecture
 
@@ -63,7 +62,7 @@ Buttons ──► Input conditioning ──► Controller
 - **Calculation engine:** copies and updates all 100 cells in 200 calculation cycles during vertical blanking.
 - **VGA:** turns the board state into pixels and synchronization signals.
 
-See the [architecture diagrams](docs/) and [source files](src/) for the implementation. Some details in the older [project documentation](docs/info.md) describe the original Conway design and may not reflect the current rules or pinout.
+See the [architecture diagrams](docs/) and [source files](src/) for the implementation. See the [project documentation](docs/info.md) for the current pinout.
 
 ## Run the tests
 

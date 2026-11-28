@@ -18,8 +18,8 @@ async def basic_cells(dut):
 
     num_cols = getattr(dut, "NUM_COLS", None)
     num_rows = getattr(dut, "NUM_ROWS", None)
-    num_cols = num_cols.value.to_unsigned() if num_cols is not None else 16
-    num_rows = num_rows.value.to_unsigned() if num_rows is not None else 12
+    num_cols = num_cols.value.to_unsigned() if num_cols is not None else 10
+    num_rows = num_rows.value.to_unsigned() if num_rows is not None else 10
 
     cell_width = H_DISPLAY // num_cols
     cell_height = V_DISPLAY // num_rows

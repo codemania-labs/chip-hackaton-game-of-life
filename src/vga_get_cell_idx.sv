@@ -28,7 +28,7 @@ module vga_get_cell_idx #(
 );
 
   initial begin
-    if (NUM_COLS <= 0 || NUM_ROWS <= 0) $fatal("NUM_COLS and NUM_ROWS must be > 0");
+    if (NUM_COLS <= 0 || NUM_ROWS <= 0) $fatal(1, "NUM_COLS and NUM_ROWS must be > 0");
   end
 
   always_comb begin
