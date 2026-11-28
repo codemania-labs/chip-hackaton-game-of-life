@@ -35,7 +35,6 @@ project:
     - "L_rowcol_counter.sv"
     - "register_board.sv"
     - "game_of_life_ctrl.sv"
-    - "random_bits.sv"
     - "Input.sv"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.

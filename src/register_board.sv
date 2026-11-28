@@ -34,8 +34,7 @@ module register_board #(
     input logic toggle_read,
     input logic active_board_write,
     input logic write_enable,
-    input logic load_init,  // 1-cycle strobe: copy init_grid into board0 (all cells ready or firing)
-    input logic [row_count*col_count-1:0] init_grid,  // bit row*col_count + col = firing
+    input logic load_init,  // 1-cycle strobe: copy board1 into board0 (all cells ready or firing)
 
     output logic data_out,
     output logic q1_out,  // board0_q1 at the read address (always board0, also while reading board1)
@@ -64,12 +63,14 @@ module register_board #(
                 end
             end
         end
-        // No clear on manual_reset: load_init overwrites board0 one cycle after a reset, and board1
+        // No clear on manual_reset: load_init overwrites board0 shortly after a reset, and board1
         // is rewritten by the COPY phase of every generation (saves about 2,000 um2 on IHP SG13G2).
-        else if (load_init) begin  // random start pattern from game_of_life_ctrl
+        // Random start pattern: game_of_life_ctrl first shifts random bits into board1 (through the
+        // write_enable && active_board_write path below), then load_init copies board1 into board0.
+        else if (load_init) begin
             for (row=0; row < row_count; row++) begin
                 for (col=0; col < col_count; col++) begin
-                    board0[row][col] <= init_grid[row*col_count + col];
+                    board0[row][col] <= board1[row*col_count + col];
                     board0_q1[row][col] <= 1'b0;
                 end
             end

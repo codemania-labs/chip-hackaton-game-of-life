@@ -35,6 +35,14 @@ module tb_seed_preview;
     end
   end
 
+  // Count the boards game_of_life_ctrl loads (it first shifts NN random bits into board1)
+  integer loads = 0;
+  always @(posedge clk) if (dut.u_project_datapath.load_init) loads = loads + 1;
+  task await_load(input integer n);
+    wait (loads >= n);
+    repeat (2) @(negedge clk);
+  endtask
+
   task press(input integer pin);
     ui_in[pin] = 1;
     repeat (32) @(negedge clk);
@@ -79,8 +87,8 @@ module tb_seed_preview;
   initial begin
     repeat (4) @(negedge clk);
     rst_n = 1;
-    repeat (4) @(negedge clk);
-    check_seed("power-on");  // game_of_life_ctrl loads a board right after reset_n
+    await_load(1);  // game_of_life_ctrl fills board1 with NN random bits, then loads the board
+    check_seed("power-on");
     first = firing;
     repeat (420000) @(negedge clk);
     if (firing !== first || dut.running) $fatal(1, "board changed before Start");
@@ -106,6 +114,7 @@ module tb_seed_preview;
 
     before_reset = firing;
     press(3);
+    await_load(2);
     check_seed("the reset button");
     if (firing === before_reset || firing === first) $fatal(1, "reset did not load a new board");
     paused_at = firing;

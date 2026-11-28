@@ -62,7 +62,6 @@ module tb_L_main ();
         .data_in(data_in),
         .q1_in(q1_in),
         .load_init(1'b0),
-        .init_grid('0),
         .active_board_read(active_board_read),
         .active_board_write(active_board_write),
         .write_enable(write_enable),

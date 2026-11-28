@@ -70,8 +70,7 @@ module project_datapath #(
   mode_pkg::mode_e L_mode;
 
   logic reset_rise, reset_pending;
-  logic load_init, seed_running;
-  logic [row_count*col_count-1:0] init_grid;
+  logic load_init, seed_running, fill_en, fill_bit;
 
   // Finish any grid write already in progress before resetting the grid.
   assign manual_reset = (reset_rise || reset_pending) && !next_iter_busy;
@@ -81,11 +80,12 @@ module project_datapath #(
     else if (reset_rise) reset_pending <= 1'b1;
   end
 
-  // Random start pattern: game_of_life_ctrl loads a new random board in one clock cycle after
-  // power-on and after every reset button press (soft_reset). Its `running` output is the game's
-  // running state, held low while a board is being loaded, so no generation starts during a load.
-  // Its static bounded_board output isn't used: the board mode comes from the bounded/torus button.
-  // random_bits stops elaboration if it has no LFSR polynomial for row_count * col_count bits.
+  // Random start pattern: after power-on and after every reset button press (soft_reset),
+  // game_of_life_ctrl shifts row_count * col_count random bits into board1 (fill_en / fill_bit,
+  // through the idle write path below) and then copies board1 into board0 (load_init). Its
+  // `running` output is the game's running state, held low while a board is being made, so no
+  // generation starts meanwhile (board1 is free then). Its static bounded_board output isn't
+  // used: the board mode comes from the bounded/torus button.
   game_of_life_ctrl #(
       .N_CELLS(row_count * col_count)
   ) u_seed (
@@ -93,7 +93,8 @@ module project_datapath #(
       .reset_n(reset_n),
       .stop(!running),
       .soft_reset(manual_reset),
-      .init_grid(init_grid),
+      .fill_en(fill_en),
+      .fill_bit(fill_bit),
       .load_init(load_init),
       .running(seed_running),
       .bounded_board()
@@ -173,14 +174,16 @@ module project_datapath #(
     end else begin
       read_address_row = vga_row_idx;
       read_address_col = vga_col_idx;
-      write_enable = 1'b0;
+      // Not iterating: the VGA reads board0, and game_of_life_ctrl can shift a random start
+      // pattern into board1 (write_enable && active_board_write shifts data_in into board1).
+      write_enable = fill_en;
       write_address_row = '0;
       write_address_col = '0;
-      data_in = 1'b0;
+      data_in = fill_bit;
       q1_in = 1'b0;
 
       active_board_read = 1'b0;
-      active_board_write = 1'b0;
+      active_board_write = fill_en;
 
       toggle_read = 1'b0;
     end
@@ -203,7 +206,6 @@ module project_datapath #(
       .write_enable(write_enable),
       .neighbour_out(neighbour_out),
       .load_init(load_init),
-      .init_grid(init_grid),
 
       .data_out(data_out)
   );

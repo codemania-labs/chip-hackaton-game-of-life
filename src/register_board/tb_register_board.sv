@@ -35,7 +35,6 @@ module tb_register_board ();
         .data_in(data_in),
         .q1_in(1'b0),
         .load_init(1'b0),
-        .init_grid('0),
 
         .active_board_read(active_board_read),
         .toggle_read(toggle_read),
