@@ -77,6 +77,12 @@ COCOTB_TEST_MODULES = test
 # Include cocotb's make rules to take care of the simulator setup
 include $(shell cocotb-config --makefiles)/Makefile.sim
 
+.PHONY: verify_preview
+verify_preview:
+	mkdir -p $(SIM_BUILD)
+	iverilog -g2012 -s tb_seed_preview -o $(SIM_BUILD)/tb_seed_preview.vvp $(PROJECT_SOURCES) tb_seed_preview.sv
+	vvp $(SIM_BUILD)/tb_seed_preview.vvp
+
 # Extend cocotb's clean target to also remove build artifacts
 .PHONY: clean
 clean::

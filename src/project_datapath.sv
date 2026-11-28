@@ -12,7 +12,8 @@ module project_datapath #(
     input logic reset_speed,
     input logic running,
     input logic next_iter_busy,
-    input logic switch_rule_sel,
+    input logic reseed, switch_rule_sel,
+    output logic seed_done,
 
     input logic button_start, button_stop, button_bounded_board,
     input logic button_speed_sim_up, button_speed_sim_down, button_reset,
@@ -69,7 +70,48 @@ module project_datapath #(
   logic [7:0] neighbour_out;
   mode_pkg::mode_e L_mode;
 
-  assign next_iter = running && next_iter_allowed && countdown_done;
+  logic blank_previous, seed_busy, seed_last, seed_write;
+  logic reset_rise, reset_pending;
+  logic [row_bits-1:0] seed_row;
+  logic [col_bits-1:0] seed_col;
+  logic [22:0] random_state;
+
+  assign seed_write = seed_busy && !manual_reset;
+  assign seed_done = seed_write && seed_last;
+  assign next_iter = running && !manual_reset && next_iter_allowed && countdown_done;
+
+  // Finish any grid write already in progress before resetting the grid.
+  assign manual_reset = (reset_rise || reset_pending) && !seed_busy && !next_iter_busy;
+  always_ff @(posedge clk or negedge reset_n) begin
+    if (!reset_n) reset_pending <= 1'b0;
+    else if (manual_reset) reset_pending <= 1'b0;
+    else if (reset_rise) reset_pending <= 1'b1;
+  end
+
+  // Start supplies one seed. Write it between visible frames.
+  always_ff @(posedge clk or negedge reset_n) begin
+    if (!reset_n) begin
+      blank_previous <= 1'b0;
+      seed_busy <= 1'b0;
+    end else begin
+      blank_previous <= next_iter_allowed;
+      if (manual_reset || seed_done) seed_busy <= 1'b0;
+      else if (reseed && !seed_busy && next_iter_allowed && !blank_previous)
+        seed_busy <= 1'b1;
+    end
+  end
+
+  L_rowcol_counter #(.row_count(row_count), .col_count(col_count)) u_seed_address (
+      .clk(clk), .reset_n(reset_n), .reset_address(manual_reset), .advance_grid(seed_write),
+      .row(seed_row), .col(seed_col), .address_max(seed_last),
+      .row_0(), .col_0(), .row_max(), .col_max()
+  );
+
+  // Manual reset and Start use the current phase of the free-running LFSR.
+  always_ff @(posedge clk or negedge reset_n) begin
+    if (!reset_n) random_state <= 23'd1;
+    else random_state <= {random_state[21:0], random_state[22] ^ random_state[17]};
+  end
 
   // One rule applies to the whole generation, even if the pin changes mid-scan.
   always_ff @(posedge clk or negedge reset_n) begin
@@ -116,7 +158,7 @@ module project_datapath #(
       .button_bounded_board(button_bounded_board),
       .button_speed_sim_up(button_speed_sim_up),
       .button_speed_sim_down(button_speed_sim_down), .button_reset(button_reset),
-      .manual_reset(manual_reset), .start_rise(start_rise), .stop_rise(stop_rise),
+      .manual_reset(reset_rise), .start_rise(start_rise), .stop_rise(stop_rise),
       .bounded_board(bounded_board), .speed_sim_down_rise(speed_sim_decrease),
       .speed_sim_up_rise(speed_sim_increase)
   );
@@ -143,10 +185,10 @@ module project_datapath #(
     end else begin
       read_address_row = vga_row_idx;
       read_address_col = vga_col_idx;
-      write_enable = 1'b0;
-      write_address_row = '0;
-      write_address_col = '0;
-      data_in = 1'b0;
+      write_enable = seed_write;
+      write_address_row = seed_row;
+      write_address_col = seed_col;
+      data_in = random_state[22];
       q1_in = 1'b0;
 
       active_board_read = 1'b0;

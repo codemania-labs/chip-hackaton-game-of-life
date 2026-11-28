@@ -35,6 +35,7 @@ module tt_um_kul_conway (
   wire button_bounded_board = ui_in[7];
   logic next_iter, L_idle, L_reset, nic_reset, reset_speed, running, next_iter_busy;
   logic start_rise, stop_rise, manual_reset;
+  logic reseed, seed_done;
 
   project_controller u_project_controller (
       .clk(clk),
@@ -44,6 +45,8 @@ module tt_um_kul_conway (
       .start_rise(start_rise),
       .stop_rise(stop_rise),
       .manual_reset(manual_reset),
+      .seed_done(seed_done),
+      .reseed(reseed),
 
       .L_reset(L_reset),
       .nic_reset(nic_reset),
@@ -65,6 +68,8 @@ module tt_um_kul_conway (
       .next_iter_busy(next_iter_busy),
 
       .switch_rule_sel(switch_rule_sel),
+      .reseed(reseed),
+      .seed_done(seed_done),
       .button_start(button_start),
       .button_stop(button_stop),
       .button_bounded_board(button_bounded_board),
