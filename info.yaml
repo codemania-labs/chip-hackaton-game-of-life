@@ -45,9 +45,9 @@ pinout:
   ui[1]: "button_speed_sim_up"
   ui[2]: "button_speed_sim_down"
   ui[3]: "button_reset"
-  ui[4]: "testing"
+  ui[4]: "rule_select_bit1"
   ui[5]: "button_start"
-  ui[6]: "rule_select" # 0 = Brian's Brain, 1 = organic ripple
+  ui[6]: "rule_select_bit0"
   ui[7]: "button_bounded_board"
 
   # Outputs

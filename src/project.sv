@@ -6,7 +6,7 @@
 
 `default_nettype none
 
-module tt_um_kul_conway (
+module tt_um_kul_conway #(parameter bit TESTING = 1'b0) (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
     input  wire [7:0] uio_in,   // IOs: Input path
@@ -29,9 +29,9 @@ module tt_um_kul_conway (
   wire button_speed_sim_up = ui_in[1];
   wire button_speed_sim_down = ui_in[2];
   wire button_reset = ui_in[3];
-  wire testing = ui_in[4];
+  wire testing = TESTING;
   wire button_start = ui_in[5];
-  wire switch_rule_sel = ui_in[6];
+  wire [1:0] switch_rule_sel = {ui_in[4], ui_in[6]};
   wire button_bounded_board = ui_in[7];
   logic next_iter, L_idle, L_reset, nic_reset, reset_speed, running, next_iter_busy;
   logic start_rise, stop_rise, manual_reset;

@@ -18,7 +18,8 @@ module tb_L_main ();
 
     // L_main
     logic clk, reset_n, L_reset, L_next_iter;
-    logic L_idle, L_new_cel, L_new_q1, L_copying, L_write_enable, L_toggle_read, L_rule_sel;
+    logic L_idle, L_new_cel, L_new_q1, L_copying, L_write_enable, L_toggle_read;
+    logic [1:0] L_rule_sel;
     logic [row_bits-1:0] L_row;  
     logic [col_bits-1:0] L_col;
     mode_pkg::mode_e L_mode;

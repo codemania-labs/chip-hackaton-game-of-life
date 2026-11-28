@@ -28,7 +28,11 @@ module tb ();
   wire [7:0] uio_oe;
 
   // No power ports: the IHP gate-level netlist doesn't have them (unlike SKY130's VPWR/VGND)
+  `ifndef GL_TEST
+  tt_um_kul_conway #(.TESTING(1'b1)) user_project (
+`else
   tt_um_kul_conway user_project (
+`endif
       .ui_in  (ui_in),    // Dedicated inputs
       .uo_out (uo_out),   // Dedicated outputs
       .uio_in (uio_in),   // IOs: Input path

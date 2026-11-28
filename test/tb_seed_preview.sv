@@ -3,13 +3,13 @@ module tb_seed_preview;
   // Board size and VGA layout: N x N square cells of CELL px, centred with bars of GX px left/right
   localparam int N = 15, NN = N * N, CELL = 32, GX = (640 - N * CELL) / 2;
   logic clk = 0, rst_n = 0;
-  logic [7:0] ui_in = 8'h10;
+  logic [7:0] ui_in = 8'h00;
   wire [7:0] uo_out;
   wire [NN-1:0] firing, dying;
   logic [NN-1:0] first, paused_at, before_reset;
   integer checked_pixels = 0, checked_bar_pixels = 0;
 
-  tt_um_kul_conway dut (
+  tt_um_kul_conway #(.TESTING(1'b1)) dut (
     .clk(clk), .rst_n(rst_n), .ena(1'b1), .ui_in(ui_in), .uio_in(8'b0),
     .uo_out(uo_out), .uio_out(), .uio_oe()
   );
@@ -63,7 +63,7 @@ module tb_seed_preview;
     return firing[N*((row+N)%N)+(col+N)%N];
   endfunction
 
-  task check_iteration(input logic ripple, bounded);
+  task check_iteration(input logic [1:0] rule, input logic bounded);
     logic [NN-1:0] expected_firing, expected_dying;
     integer n;
     for (int r=0; r<N; r++)
@@ -72,16 +72,22 @@ module tb_seed_preview;
         for (int dr=-1; dr<=1; dr++)
           for (int dc=-1; dc<=1; dc++)
             if ((dr!=0 || dc!=0) && live(r+dr,c+dc,bounded)) n=n+1;
-        expected_firing[N*r+c] = ripple
-          ? (firing[N*r+c] ^ live(r-1,c,bounded)) & (live(r,c-1,bounded) | ~live(r+1,c+1,bounded))
-          : !firing[N*r+c] && !dying[N*r+c] && n==2;
-        expected_dying[N*r+c] = !ripple && firing[N*r+c];
+        case (rule)
+          0: expected_firing[N*r+c] = !firing[N*r+c] && !dying[N*r+c] && n==2;
+          1: expected_firing[N*r+c] = (firing[N*r+c] ^ live(r-1,c,bounded)) & (live(r,c-1,bounded) | ~live(r+1,c+1,bounded));
+          2: expected_firing[N*r+c] = dying[N*r+c] ^ (r == 0 ? firing[N*r+c] : live(r-1,c,0)) ^
+               (r == N-1 ? firing[N*r+c] : live(r+1,c,0)) ^ (c == 0 ? firing[N*r+c] : live(r,c-1,0)) ^
+               (c == N-1 ? firing[N*r+c] : live(r,c+1,0));
+          3: expected_firing[N*r+c] = (live(r-1,c,bounded) ^ live(r+1,c,bounded)) |
+               (live(r,c+1,bounded) ^ live(r,c-1,bounded));
+        endcase
+        expected_dying[N*r+c] = (rule == 0 || rule == 2) && firing[N*r+c];
       end
     @(posedge dut.next_iter_busy);
     @(negedge dut.next_iter_busy);
     @(negedge clk);
     if (firing !== expected_firing || dying !== expected_dying)
-      $fatal(1, "generation mismatch for Ripple=%b, bounded=%b", ripple, bounded);
+      $fatal(1, "generation mismatch for rule=%b, bounded=%b", rule, bounded);
   endtask
 
   initial begin
@@ -123,13 +129,27 @@ module tb_seed_preview;
     press(5);
     if (!dut.running) $fatal(1, "Start after reset did not launch the game");
     check_iteration(1,0);
+    press(0);
+    ui_in[4] = 1;
+    ui_in[6] = 0;
+    repeat (8) @(negedge clk);
+    press(5);
+    check_iteration(2,0);
+    check_iteration(2,0);
+    press(0);
+    ui_in[6] = 1;
+    repeat (8) @(negedge clk);
+    press(5);
+    check_iteration(3,0);
+    press(7);
+    check_iteration(3,1);
     if (checked_pixels < NN || checked_bar_pixels < 100) $fatal(1, "insufficient VGA samples");
-    $display("PASS: random board on power-on and reset, Start/Stop, VGA, Brain and Ripple");
+    $display("PASS: random board on power-on and reset, Start/Stop, VGA and all four rules");
     $finish;
   end
 
   initial begin
-    #75000000;
+    #150000000;
     $fatal(1, "test timed out");
   end
 endmodule

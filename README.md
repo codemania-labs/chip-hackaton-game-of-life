@@ -2,7 +2,7 @@
 
 <img src="docs/banner.svg" alt="Game of Life on Silicon — a cellular automaton built in hardware" width="100%">
 
-**Two cellular automata, from logic gates to a VGA display.**
+**Four cellular automata, from logic gates to a VGA display.**
 
 [![Tests](../../actions/workflows/test.yaml/badge.svg)](../../actions/workflows/test.yaml)
 [![GDS](../../workflows/gds/badge.svg)](../../actions)
@@ -15,7 +15,7 @@
 
 ## Overview
 
-This Tiny Tapeout project implements two selectable cellular automata in SystemVerilog: Brian's Brain and organic ripple. A 15 × 15 grid evolves in hardware and is rendered as a 640 × 480 VGA signal. The board is seeded with pseudo-random cells at power-on and reset.
+This Tiny Tapeout project implements four selectable cellular automata in SystemVerilog: Brian's Brain, organic ripple, a reflecting wave and cross XOR. A 15 × 15 grid evolves in hardware and is rendered as a 640 × 480 VGA signal. The board is seeded with pseudo-random cells at power-on and reset.
 
 | Grid | Display | Clock | Simulation speed |
 |:---:|:---:|:---:|:---:|
@@ -25,7 +25,7 @@ This Tiny Tapeout project implements two selectable cellular automata in SystemV
 
 [**▶ Open VGA Playground**](https://vga-playground.com/?repo=https://github.com/codemania-labs/chip-hackaton-game-of-life)
 
-Choose Brian's Brain with `ui_in[6]` low, or organic ripple with it high. Pulse `ui_in[5]` to start; pulse `ui_in[0]` to pause. Pulse `ui_in[3]` for a new seeded board. For detailed controls, see [the guide](docs/info.md#try-it-in-vga-playground).
+Select a rule using `{ui_in[4], ui_in[6]}`: `00` Brian, `01` ripple, `10` wave, `11` cross XOR. Pulse `ui_in[5]` to start; pulse `ui_in[0]` to pause. Pulse `ui_in[3]` for a new seeded board. For detailed controls, see [the guide](docs/info.md#try-it-in-vga-playground).
 
 ![Animated reference-model preview of Brian's Brain and organic ripple](docs/automata-preview.gif)
 
@@ -35,6 +35,8 @@ Choose Brian's Brain with `ui_in[6]` low, or organic ripple with it high. Pulse 
 
 - **Brian's Brain:** cells cycle through ready, firing and dying states. A ready cell fires when exactly two of its eight neighbors are firing.
 - **Organic ripple:** a two-state rule uses the current cell and its north, west and south-east neighbors to produce evolving patterns.
+- **Reflecting wave:** XORs the four cardinal neighbors and the previous cell state; walls reflect the wave.
+- **Cross XOR:** `(N XOR S) OR (E XOR W)`.
 - **Edges:** choose bounded edges, where positions outside the grid are dead, or toroidal edges, where opposite edges wrap around.
 
 ## Controls
@@ -47,12 +49,12 @@ Connect buttons and a Tiny Tapeout VGA Pmod to the design. The pin assignments a
 | ui_in[1] | Increase simulation speed |
 | ui_in[2] | Decrease simulation speed |
 | ui_in[3] | Reset and seed a new board |
-| ui_in[4] | Testing mode |
+| ui_in[4] | Rule select bit 1 |
 | ui_in[5] | Start / resume |
-| ui_in[6] | Rule select: 0 for Brain, 1 for Ripple |
+| ui_in[6] | Rule select bit 0 |
 | ui_in[7] | Toggle bounded / torus edges |
 
-Buttons are debounced. Testing mode is intended for simulation.
+Buttons are debounced. Change the selector while paused and let both switches settle before starting. Simulation benches enable accelerated timing through the `TESTING` parameter.
 
 ## Architecture
 

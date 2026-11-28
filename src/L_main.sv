@@ -20,7 +20,7 @@ module L_main #(
     input mode_pkg::mode_e L_mode, // TORUS of BOUNDED
     input logic old_cel,
     input logic old_q1, // dying bit of the current cell (Brian's Brain)
-    input logic L_rule_sel, // 0 = Brian's Brain, 1 = organic ripple
+    input logic [1:0] L_rule_sel, // 00 Brain, 01 ripple, 10 wave, 11 cross XOR
     input logic [7:0] neighbours,
 
     output logic L_idle,

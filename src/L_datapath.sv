@@ -17,7 +17,7 @@ module L_datapath #(
     input logic reset_address,
     input logic old_cel,
     input logic old_q1,
-    input logic rule_sel,  // 0 = Brian's Brain, 1 = organic ripple
+    input logic [1:0] rule_sel,  // 00 Brain, 01 ripple, 10 wave, 11 cross XOR
     input logic [7:0] neighbours,
     input mode_pkg::mode_e d_mode,
 
