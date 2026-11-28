@@ -22,8 +22,6 @@ module project_controller (
     input logic start_rise,
     input logic stop_rise,
 
-    input logic seed_done,
-    output logic reseed,
     output logic L_reset,
     output logic nic_reset,
     output logic reset_speed,
@@ -31,18 +29,15 @@ module project_controller (
     output logic next_iter_busy
 );
 
-  typedef enum logic [2:0] {
+  typedef enum logic [1:0] {
     START,
     DISPLAY,
     NEXT_ITER,
-    PAUSE,
-    RESEED
+    PAUSE
   } state_e;
 
   state_e state;
   logic stop_pending;
-  assign reseed = (state == RESEED);
-
   always_ff @(posedge clk or negedge reset_n) begin
     if (!reset_n) stop_pending <= 1'b0;
     else if (manual_reset || state != NEXT_ITER) stop_pending <= 1'b0;
@@ -56,7 +51,7 @@ module project_controller (
       state <= START;
     end else
       case (state)
-        START: if (start_rise) state <= RESEED;
+        START: if (start_rise) state <= DISPLAY;
         DISPLAY: begin
           if (stop_rise) begin
             state <= PAUSE;
@@ -68,11 +63,7 @@ module project_controller (
           if (stop_pending || stop_rise) state <= PAUSE;
           else state <= DISPLAY;
         end
-        PAUSE: if (start_rise) state <= RESEED;
-        RESEED: begin
-          if (stop_rise) state <= PAUSE;
-          else if (seed_done) state <= DISPLAY;
-        end
+        PAUSE: if (start_rise) state <= DISPLAY;
         default: state <= START;
       endcase
   end
@@ -86,7 +77,7 @@ module project_controller (
       {L_reset, nic_reset, reset_speed, running, next_iter_busy} = {1'b0, 1'b0, 1'b0, 1'b1, 1'b0};
       NEXT_ITER:
       {L_reset, nic_reset, reset_speed, running, next_iter_busy} = {1'b0, 1'b0, 1'b0, 1'b1, 1'b1};
-      PAUSE, RESEED:
+      PAUSE:
       {L_reset, nic_reset, reset_speed, running, next_iter_busy} = {1'b1, 1'b1, 1'b0, 1'b0, 1'b0};
     endcase
   end

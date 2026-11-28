@@ -4,7 +4,7 @@ module tb_seed_preview;
   logic [7:0] ui_in = 8'h10;
   wire [7:0] uo_out;
   wire [99:0] firing, dying;
-  logic [99:0] first, paused_at;
+  logic [99:0] first, paused_at, before_reset;
   integer checked_pixels = 0;
 
   tt_um_kul_conway dut (
@@ -34,11 +34,11 @@ module tb_seed_preview;
     repeat (32) @(negedge clk);
   endtask
 
-  task await_seed;
-    @(posedge dut.seed_done);
-    repeat (2) @(negedge clk);
+  // A freshly loaded board: random (not empty, not full, no X) and nobody dying yet.
+  task check_seed(input string what);
     if (dying !== 100'b0 || firing === 100'b0 || firing === {100{1'b1}} || (^firing) === 1'bx)
-      $fatal(1, "invalid random grid");
+      $fatal(1, "invalid random grid %s", what);
+    if (dut.running) $fatal(1, "game running right after %s", what);
   endtask
 
   function automatic logic live(input integer row, col, input logic bounded);
@@ -71,12 +71,14 @@ module tb_seed_preview;
   initial begin
     repeat (4) @(negedge clk);
     rst_n = 1;
-    repeat (840000) @(negedge clk);
-    if (firing !== 100'b0 || dut.running) $fatal(1, "grid seeded before Start");
-    press(5);
-    await_seed();
+    repeat (4) @(negedge clk);
+    check_seed("power-on");  // game_of_life_ctrl loads a board right after reset_n
     first = firing;
-    if (!dut.running) $fatal(1, "first Start did not launch the game");
+    repeat (420000) @(negedge clk);
+    if (firing !== first || dut.running) $fatal(1, "board changed before Start");
+    press(5);
+    if (!dut.running) $fatal(1, "Start did not launch the game");
+    if (firing !== first) $fatal(1, "Start must not reseed the board");
     check_iteration(0,0);
     check_iteration(0,0);
 
@@ -88,20 +90,24 @@ module tb_seed_preview;
     ui_in[6] = 1;
     press(7);
     press(5);
-    await_seed();
-    if (firing === paused_at || !dut.running) $fatal(1, "restart did not draw a new board");
+    if (!dut.running) $fatal(1, "Start did not resume the game");
+    if (firing !== paused_at) $fatal(1, "resume must keep the paused board");
     check_iteration(1,1);
     press(7);
     check_iteration(1,0);
+
+    before_reset = firing;
     press(3);
+    check_seed("the reset button");
+    if (firing === before_reset || firing === first) $fatal(1, "reset did not load a new board");
+    paused_at = firing;
     repeat (420000) @(negedge clk);
-    if (dut.running || firing !== 100'b0)
-      $fatal(1, "reset must leave the board empty until Start");
+    if (firing !== paused_at || dut.running) $fatal(1, "board changed after reset before Start");
     press(5);
-    await_seed();
-    if (firing === first || !dut.running) $fatal(1, "Start after reset did not reseed");
+    if (!dut.running) $fatal(1, "Start after reset did not launch the game");
+    check_iteration(1,0);
     if (checked_pixels < 100) $fatal(1, "insufficient VGA samples");
-    $display("PASS: Start-only random grid, VGA, Stop/Reset, Brain and Ripple");
+    $display("PASS: random board on power-on and reset, Start/Stop, VGA, Brain and Ripple");
     $finish;
   end
 

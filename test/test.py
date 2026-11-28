@@ -14,8 +14,10 @@ async def reset_and_controls(dut):
     await ClockCycles(dut.clk, 20)
     assert int(dut.uio_oe.value) == 0
     controller = getattr(dut.user_project, "u_project_controller", None)
+    # The board is loaded right after reset; Start/Stop only run and pause it,
+    # the reset button loads a new board and leaves the game stopped.
     for button, expected_running, wait_cycles in (
-        (5, 1, 385_000), (0, 0, 0), (5, 1, 420_000), (3, 0, 0)
+        (5, 1, 0), (0, 0, 0), (5, 1, 0), (3, 0, 0)
     ):
         dut.ui_in.value = (1 << 4) | (1 << button)
         await ClockCycles(dut.clk, 30)

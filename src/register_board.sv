@@ -35,6 +35,8 @@ module register_board #(
     input logic active_board_write,
     input logic write_enable,
     input logic manual_reset,
+    input logic load_init,  // 1-cycle strobe: copy init_grid into board0 (all cells ready or firing)
+    input logic [row_count*col_count-1:0] init_grid,  // bit row*col_count + col = firing
 
     output logic data_out,
     output logic q1_out,  // board0_q1 at the read address (always board0, also while reading board1)
@@ -69,6 +71,14 @@ module register_board #(
                     board0[row][col] <= 1'b0;
                     board0_q1[row][col] <= 1'b0;
                     board1[row*col_count + col] <= 1'b0;
+                end
+            end
+        end
+        else if (load_init) begin  // random start pattern from game_of_life_ctrl
+            for (row=0; row < row_count; row++) begin
+                for (col=0; col < col_count; col++) begin
+                    board0[row][col] <= init_grid[row*col_count + col];
+                    board0_q1[row][col] <= 1'b0;
                 end
             end
         end

@@ -34,6 +34,8 @@ project:
     - "L_main.sv"
     - "L_rowcol_counter.sv"
     - "register_board.sv"
+    - "game_of_life_ctrl.sv"
+    - "random_100bit.sv"
     - "Input.sv"
     - "Debouncer.sv"
     - "Edge_detection.sv"
