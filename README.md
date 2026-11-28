@@ -9,13 +9,13 @@
 [![Docs](../../workflows/docs/badge.svg)](../../actions)
 [![FPGA](../../workflows/fpga/badge.svg)](../../actions)
 
-[Try it online](#try-it-online) · [Overview](#overview) · [Controls](#controls) · [Architecture](#architecture) · [Run the tests](#run-the-tests) · [Documentation](docs/)
+[Try it online](#try-it-online) · [Overview](#overview) · [Rules](#cellular-automata) · [EPFL bitmap](#epfl-bitmap) · [Controls](#controls) · [Architecture](#architecture) · [Run the tests](#run-the-tests) · [Documentation](docs/)
 
 </div>
 
 ## Overview
 
-This Tiny Tapeout project implements four selectable cellular automata in SystemVerilog: Brian's Brain, organic ripple, a reflecting wave and cross XOR. A 15 × 15 grid evolves in hardware and is rendered as a 640 × 480 VGA signal. The board is seeded with pseudo-random cells at power-on and reset.
+This Tiny Tapeout project implements four selectable cellular automata in SystemVerilog: Brian's Brain, organic ripple, a reflecting wave and cross XOR. A 15 × 15 grid evolves in hardware and is rendered as a 640 × 480 VGA signal. The board is seeded with pseudo-random cells at power-on; a soft reset selects a new random board or the EPFL bitmap.
 
 | Grid | Display | Clock | Simulation speed |
 |:---:|:---:|:---:|:---:|
@@ -25,19 +25,64 @@ This Tiny Tapeout project implements four selectable cellular automata in System
 
 [**▶ Open VGA Playground**](https://vga-playground.com/?repo=https://github.com/codemania-labs/chip-hackaton-game-of-life)
 
-Select a rule using `{ui_in[4], ui_in[6]}`: `00` Brian, `01` ripple, `10` wave, `11` cross XOR. Pulse `ui_in[5]` to start; pulse `ui_in[0]` to pause. Pulse `ui_in[3]` for a new seeded board. For detailed controls, see [the guide](docs/info.md#try-it-in-vga-playground).
+Select a rule using `{ui_in[4], ui_in[6]}`: `00` Brian, `01` ripple, `10` wave, `11` cross XOR. Pulse `ui_in[5]` to start; pulse `ui_in[0]` to pause. Pulse `ui_in[3]` for a new random board or the EPFL bitmap. For detailed controls, see [the guide](docs/info.md#try-it-in-vga-playground).
 
 ![Animated reference-model preview of Brian's Brain and organic ripple](docs/automata-preview.gif)
 
 *Illustrative animation generated from the repository's Python reference model, using the same starting pattern for both rules. Open Playground above to run the actual design.*
 
-## How it works
+## EPFL bitmap
 
-- **Brian's Brain:** cells cycle through ready, firing and dying states. A ready cell fires when exactly two of its eight neighbors are firing.
-- **Organic ripple:** a two-state rule uses the current cell and its north, west and south-east neighbors to produce evolving patterns.
-- **Reflecting wave:** XORs the four cardinal neighbors and the previous cell state; walls reflect the wave.
-- **Cross XOR:** `(N XOR S) OR (E XOR W)`.
-- **Edges:** choose bounded edges, where positions outside the grid are dead, or toroidal edges, where opposite edges wrap around.
+On a soft reset, the design may select a static EPFL bitmap instead of a random starting board. Reset again to select a new starting mode. The image below shows the bitmap in its intended upright orientation; the current VGA implementation can display it rotated because of its bit-loading order.
+
+<p align="center"><img src="docs/epfl-bitmap.svg" alt="Upright EPFL bitmap on a 15 by 15 cell grid" width="480"></p>
+
+## Cellular automata
+
+Select the rule with `{ui_in[4], ui_in[6]}`. Each diagram shows the cells read when updating `Q`. `N`, `S`, `E`, `W` and `SE` are positions relative to `Q`; `P` is the previous value stored for `Q`. White pixels represent firing / active cells.
+
+### `00` · Brian's Brain
+
+```text
+NW  N  NE        READY -- exactly 2 firing neighbors --> FIRING
+ W  Q   E        FIRING -------------------------------> DYING
+SW  S  SE        DYING --------------------------------> READY
+```
+
+All eight neighbors contribute to the count. A ready cell with any other count stays ready. The second state bit tracks the dying state.
+
+### `01` · Organic ripple
+
+```text
+    N                 Q ── XOR ──┐
+W   Q       →         N ─────────┘ AND ── next Q
+      SE              W ── OR ───┐
+                      SE ─ NOT ──┘
+```
+
+`next Q = (Q XOR N) AND (W OR NOT SE)`. The second state bit is cleared.
+
+### `10` · Reflecting wave
+
+```text
+    N                previous Q ──┐
+W   Q   E      →     N, S, E, W ── XOR ── next Q
+    S                current Q ─────────── next P
+```
+
+`next Q = P XOR N XOR S XOR E XOR W`, and `next P = Q`. At every board edge, a missing neighbor is replaced with `Q`: this rule reflects at the walls regardless of the edge-mode switch.
+
+### `11` · Cross XOR
+
+```text
+    N               N ─ XOR ─ S ──┐
+W   Q   E      →                   OR ── next Q
+    S               E ─ XOR ─ W ──┘
+```
+
+`next Q = (N XOR S) OR (E XOR W)`. The second state bit is cleared.
+
+Brian's Brain, organic ripple and cross XOR use the selected edge mode: **bounded** treats cells outside the grid as inactive; **toroidal** wraps to the opposite edge. Rule selection is captured for each generation. When switching rules, the second state bit is interpreted according to the new rule; reset for a fresh board.
 
 ## Controls
 
@@ -48,7 +93,7 @@ Connect buttons and a Tiny Tapeout VGA Pmod to the design. The pin assignments a
 | ui_in[0] | Stop / pause |
 | ui_in[1] | Increase simulation speed |
 | ui_in[2] | Decrease simulation speed |
-| ui_in[3] | Reset and seed a new board |
+| ui_in[3] | Reset and load a new random board or EPFL bitmap |
 | ui_in[4] | Rule select bit 1 |
 | ui_in[5] | Start / resume |
 | ui_in[6] | Rule select bit 0 |
