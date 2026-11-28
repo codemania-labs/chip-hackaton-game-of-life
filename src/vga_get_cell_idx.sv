@@ -10,8 +10,8 @@ Created by Mathias Van Nuland
 `timescale 1ns / 1ps
 
 module vga_get_cell_idx #(
-    parameter  int NUM_COLS    = 16,
-    parameter  int NUM_ROWS    = 12,
+    parameter  int NUM_COLS    = 10,
+    parameter  int NUM_ROWS    = 10,
     localparam int H_DISPLAY   = 640,
     localparam int V_DISPLAY   = 480,
     localparam int CELL_WIDTH  = H_DISPLAY / NUM_COLS,

@@ -33,7 +33,6 @@ PROJECT_SOURCES := \
 	$(SRC_DIR)/register_board.sv \
 	$(SRC_DIR)/vga.sv \
 	$(SRC_DIR)/vga_get_cell_idx.sv \
-	$(SRC_DIR)/vga_get_cell_type.sv \
 	$(SRC_DIR)/vga_get_pixel_color.sv \
 	$(SRC_DIR)/vga_hvsync_generator.sv \
 	$(SRC_DIR)/Input.sv \

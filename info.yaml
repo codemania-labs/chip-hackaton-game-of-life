@@ -24,7 +24,6 @@ project:
     - "project_controller.sv"
     - "next_iter_countdown.sv"
     - "vga_get_cell_idx.sv"
-    - "vga_get_cell_type.sv"
     - "vga_get_pixel_color.sv"
     - "vga_hvsync_generator.sv"
     - "vga.sv"
