@@ -37,11 +37,9 @@ module next_iter_countdown #(
     end
 
     always_comb begin
-        case (speed)
-            sim_speed_pkg::QUARTER_HZ: begin
-                    if (testing) countdown_done = (count >= (counter_bits)'(clock_cycles_per_second / 100) ); // OP DEZE MANIER WORDT ELKE FRAME DE SIMULATIE GEÜPDATE (60Hz)
-                    else countdown_done = (count >= (counter_bits)'(clock_cycles_per_second * 4) );
-                end
+        if (testing) countdown_done = (count >= (counter_bits)'(clock_cycles_per_second / 100));
+        else case (speed)
+            sim_speed_pkg::QUARTER_HZ: countdown_done = (count >= (counter_bits)'(clock_cycles_per_second * 4));
             sim_speed_pkg::HALF_HZ: countdown_done = (count >= (counter_bits)'(clock_cycles_per_second * 2) );
             sim_speed_pkg::ONE_HZ: countdown_done = (count >= (counter_bits)'(clock_cycles_per_second) );
             sim_speed_pkg::TWO_HZ: countdown_done = (count >= (counter_bits)'(clock_cycles_per_second / 2) );

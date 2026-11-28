@@ -46,7 +46,7 @@ The `uio` pins are unused. VGA outputs use the standard Tiny Tapeout mapping: `u
 
 `game_of_life_ctrl` serially shifts 225 pseudo-random bits into the grid's shift register, then loads them into the display board. `register_board` holds the display board and the previous-generation shift register. `L_main` copies 225 cells and calculates their next states in two 225-cycle passes; `L_decider` selects the rule. Generation updates are scheduled during VGA vertical blanking.
 
-The VGA modules generate the synchronization signals, map pixels to cells and display firing cells in white and other cells in black. The design runs at 25.175 MHz; available simulation rates range from 0.25 to 20 generations per second.
+The VGA modules generate the synchronization signals, map pixels to cells and display firing cells in white and other cells in black. The design runs at 25.175 MHz; available simulation rates range from 0.25 to 20 generations per second, with a default of 4. Playground can run slower than real time; leave Start (`ui_in[5]`) high until it is sampled, then return it low.
 
 ## External hardware
 

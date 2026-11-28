@@ -30,10 +30,10 @@ module sim_speed (
 );
     always_ff @( posedge clk or negedge reset_n ) begin
         if(!reset_n) begin
-            speed <= sim_speed_pkg::QUARTER_HZ;
+            speed <= sim_speed_pkg::FOUR_HZ;
         end      
         else if(reset) begin
-             speed <= sim_speed_pkg::QUARTER_HZ;
+             speed <= sim_speed_pkg::FOUR_HZ;
         end   
         else if(increase && speed != sim_speed_pkg::TWENTY_HZ) begin
             speed <= sim_speed_pkg::speed_e'(speed + 3'd1);
