@@ -21,8 +21,8 @@ module tt_um_kul_conway (
   assign uio_out = 0;
   assign uio_oe  = 0;
 
-  localparam int ROWS = 10;
-  localparam int COLS = 10;
+  localparam int ROWS = 15;
+  localparam int COLS = 15;
 
   // ui_in[5] remains start; all controls use dedicated input pins.
   wire button_stop = ui_in[0];

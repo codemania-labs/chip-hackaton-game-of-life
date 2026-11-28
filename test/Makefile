@@ -32,7 +32,7 @@ PROJECT_SOURCES := \
 	$(SRC_DIR)/L_rowcol_counter.sv \
 	$(SRC_DIR)/register_board.sv \
 	$(SRC_DIR)/game_of_life_ctrl.sv \
-	$(SRC_DIR)/random_100bit.sv \
+	$(SRC_DIR)/random_bits.sv \
 	$(SRC_DIR)/vga.sv \
 	$(SRC_DIR)/vga_get_cell_idx.sv \
 	$(SRC_DIR)/vga_get_pixel_color.sv \

@@ -1,30 +1,38 @@
 `timescale 1ns/1ps
 module tb_seed_preview;
+  // Board size and VGA layout: N x N square cells of CELL px, centred with bars of GX px left/right
+  localparam int N = 15, NN = N * N, CELL = 32, GX = (640 - N * CELL) / 2;
   logic clk = 0, rst_n = 0;
   logic [7:0] ui_in = 8'h10;
   wire [7:0] uo_out;
-  wire [99:0] firing, dying;
-  logic [99:0] first, paused_at, before_reset;
-  integer checked_pixels = 0;
+  wire [NN-1:0] firing, dying;
+  logic [NN-1:0] first, paused_at, before_reset;
+  integer checked_pixels = 0, checked_bar_pixels = 0;
 
   tt_um_kul_conway dut (
     .clk(clk), .rst_n(rst_n), .ena(1'b1), .ui_in(ui_in), .uio_in(8'b0),
     .uo_out(uo_out), .uio_out(), .uio_oe()
   );
   always #5 clk = ~clk;
-  for (genvar r=0; r<10; r++)
-    for (genvar c=0; c<10; c++) begin
-      assign firing[10*r+c] = dut.u_project_datapath.u_register_board.board0[r][c];
-      assign dying[10*r+c] = dut.u_project_datapath.u_register_board.board0_q1[r][c];
+  for (genvar r=0; r<N; r++)
+    for (genvar c=0; c<N; c++) begin
+      assign firing[N*r+c] = dut.u_project_datapath.u_register_board.board0[r][c];
+      assign dying[N*r+c] = dut.u_project_datapath.u_register_board.board0_q1[r][c];
     end
 
   wire [9:0] x = dut.u_project_datapath.u_vga.pix_x;
   wire [9:0] y = dut.u_project_datapath.u_vga.pix_y;
-  always @(negedge clk) if (rst_n &&
-                            x < 640 && y < 480 && x % 64 == 1 && y % 48 == 0) begin
-    if ({uo_out[6:4],uo_out[2:0]} !== {6{firing[10*(y/48)+x/64]}})
-      $fatal(1, "VGA pixel mismatch at %d,%d", x, y);
-    checked_pixels = checked_pixels + 1;
+  // uo_out is registered: at pixel x it shows pixel x-1, so sample one pixel into each cell
+  always @(negedge clk) if (rst_n && y < 480 && y % CELL == 0) begin
+    if (x >= GX && x < GX + N * CELL && (x - GX) % CELL == 1) begin
+      if ({uo_out[6:4],uo_out[2:0]} !== {6{firing[N*(y/CELL)+(x-GX)/CELL]}})
+        $fatal(1, "VGA pixel mismatch at %d,%d", x, y);
+      checked_pixels = checked_pixels + 1;
+    end
+    if (((x >= 1 && x < GX) || (x > GX + N * CELL && x < 640)) && x % 16 == 5) begin
+      if ({uo_out[6:4],uo_out[2:0]} !== 6'b0) $fatal(1, "side bar not black at %d,%d", x, y);
+      checked_bar_pixels = checked_bar_pixels + 1;
+    end
   end
 
   task press(input integer pin);
@@ -36,30 +44,30 @@ module tb_seed_preview;
 
   // A freshly loaded board: random (not empty, not full, no X) and nobody dying yet.
   task check_seed(input string what);
-    if (dying !== 100'b0 || firing === 100'b0 || firing === {100{1'b1}} || (^firing) === 1'bx)
+    if (dying !== '0 || firing === '0 || firing === '1 || (^firing) === 1'bx)
       $fatal(1, "invalid random grid %s", what);
     if (dut.running) $fatal(1, "game running right after %s", what);
   endtask
 
   function automatic logic live(input integer row, col, input logic bounded);
-    if (bounded && (row < 0 || row >= 10 || col < 0 || col >= 10))
+    if (bounded && (row < 0 || row >= N || col < 0 || col >= N))
       return 1'b0;
-    return firing[10*((row+10)%10)+(col+10)%10];
+    return firing[N*((row+N)%N)+(col+N)%N];
   endfunction
 
   task check_iteration(input logic ripple, bounded);
-    logic [99:0] expected_firing, expected_dying;
+    logic [NN-1:0] expected_firing, expected_dying;
     integer n;
-    for (int r=0; r<10; r++)
-      for (int c=0; c<10; c++) begin
+    for (int r=0; r<N; r++)
+      for (int c=0; c<N; c++) begin
         n = 0;
         for (int dr=-1; dr<=1; dr++)
           for (int dc=-1; dc<=1; dc++)
             if ((dr!=0 || dc!=0) && live(r+dr,c+dc,bounded)) n=n+1;
-        expected_firing[10*r+c] = ripple
-          ? (firing[10*r+c] ^ live(r-1,c,bounded)) & (live(r,c-1,bounded) | ~live(r+1,c+1,bounded))
-          : !firing[10*r+c] && !dying[10*r+c] && n==2;
-        expected_dying[10*r+c] = !ripple && firing[10*r+c];
+        expected_firing[N*r+c] = ripple
+          ? (firing[N*r+c] ^ live(r-1,c,bounded)) & (live(r,c-1,bounded) | ~live(r+1,c+1,bounded))
+          : !firing[N*r+c] && !dying[N*r+c] && n==2;
+        expected_dying[N*r+c] = !ripple && firing[N*r+c];
       end
     @(posedge dut.next_iter_busy);
     @(negedge dut.next_iter_busy);
@@ -106,7 +114,7 @@ module tb_seed_preview;
     press(5);
     if (!dut.running) $fatal(1, "Start after reset did not launch the game");
     check_iteration(1,0);
-    if (checked_pixels < 100) $fatal(1, "insufficient VGA samples");
+    if (checked_pixels < NN || checked_bar_pixels < 100) $fatal(1, "insufficient VGA samples");
     $display("PASS: random board on power-on and reset, Start/Stop, VGA, Brain and Ripple");
     $finish;
   end

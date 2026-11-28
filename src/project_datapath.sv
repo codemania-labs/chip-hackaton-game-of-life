@@ -71,7 +71,7 @@ module project_datapath #(
 
   logic reset_rise, reset_pending;
   logic load_init, seed_running;
-  logic [99:0] init_grid;
+  logic [row_count*col_count-1:0] init_grid;
 
   // Finish any grid write already in progress before resetting the grid.
   assign manual_reset = (reset_rise || reset_pending) && !next_iter_busy;
@@ -81,15 +81,14 @@ module project_datapath #(
     else if (reset_rise) reset_pending <= 1'b1;
   end
 
-  // Random start pattern: game_of_life_ctrl loads a new 100-cell board in one clock cycle after
+  // Random start pattern: game_of_life_ctrl loads a new random board in one clock cycle after
   // power-on and after every reset button press (soft_reset). Its `running` output is the game's
   // running state, held low while a board is being loaded, so no generation starts during a load.
   // Its static bounded_board output isn't used: the board mode comes from the bounded/torus button.
-  if (row_count * col_count != 100) begin : grid_size_check
-    $error("game_of_life_ctrl makes exactly 100 bits: the grid must have 100 cells");
-  end
-
-  game_of_life_ctrl u_seed (
+  // random_bits stops elaboration if it has no LFSR polynomial for row_count * col_count bits.
+  game_of_life_ctrl #(
+      .N_CELLS(row_count * col_count)
+  ) u_seed (
       .clk(clk),
       .reset_n(reset_n),
       .stop(!running),
@@ -204,7 +203,7 @@ module project_datapath #(
       .write_enable(write_enable),
       .neighbour_out(neighbour_out),
       .load_init(load_init),
-      .init_grid(init_grid[row_count*col_count-1:0]),
+      .init_grid(init_grid),
 
       .data_out(data_out)
   );

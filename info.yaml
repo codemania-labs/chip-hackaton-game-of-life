@@ -3,7 +3,7 @@ project:
   title: "Interactive Brian's Brain & Organic Ripple" # Project title
   author: "Mathias Van Nuland, Sander Vanlessen, Sieben De Witte" # Your name
   discord: "mathiasvan" # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description: "10x10 VGA cellular automata with separate Start and Stop and selectable Brain/Ripple rules."
+  description: "15x15 VGA cellular automata with separate Start and Stop and selectable Brain/Ripple rules."
   language: "SystemVerilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz: 25175000 # Clock frequency in Hz (or 0 if not applicable)
 
@@ -35,7 +35,7 @@ project:
     - "L_rowcol_counter.sv"
     - "register_board.sv"
     - "game_of_life_ctrl.sv"
-    - "random_100bit.sv"
+    - "random_bits.sv"
     - "Input.sv"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.

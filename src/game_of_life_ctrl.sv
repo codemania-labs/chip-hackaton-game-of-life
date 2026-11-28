@@ -2,7 +2,8 @@
 `default_nettype none
 
 module game_of_life_ctrl #(
-    parameter bit BOUNDED_BOARD = 1'b0   // 0 = wrap-around, 1 = dead borders
+    parameter bit BOUNDED_BOARD = 1'b0,  // 0 = wrap-around, 1 = dead borders
+    parameter int N_CELLS       = 100    // board size: rows * cols bits
 ) (
     input  logic        clk,             // System clock
     input  logic        reset_n,         // Active-low hardware power-on reset
@@ -10,13 +11,13 @@ module game_of_life_ctrl #(
     input  logic        soft_reset,      // External board reset: uploads pre-computed board
 
     // Outputs to teammate's Game of Life block
-    output logic [99:0] init_grid,       // 100-bit parallel random board pattern
+    output logic [N_CELLS-1:0] init_grid, // N_CELLS-bit parallel random board pattern
     output logic        load_init,       // 1-cycle strobe: load init_grid into board
     output logic        running,         // 1 = game evolves, 0 = frozen (during stop or load)
     output logic        bounded_board    // Static board boundary mode
 );
 
-    logic [99:0] rand_bits;
+    logic [N_CELLS-1:0] rand_bits;
     logic        rng_en;
     logic        soft_reset_prev;
     logic        soft_reset_rise;
@@ -43,8 +44,8 @@ module game_of_life_ctrl #(
 
     assign soft_reset_rise = soft_reset & ~soft_reset_prev;
 
-    // 1. 100-Bit LFSR (advances only during S_BOOT_GEN and S_PREFETCH)
-    random_100bit rng_inst (
+    // 1. N_CELLS-Bit LFSR (advances only during S_BOOT_GEN and S_PREFETCH)
+    random_bits #(.WIDTH(N_CELLS)) rng_inst (
         .clk       (clk),
         .reset_n   (reset_n),
         .enable    (rng_en),

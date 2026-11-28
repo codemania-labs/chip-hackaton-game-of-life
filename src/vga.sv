@@ -22,7 +22,7 @@ module vga #(
     output logic                        next_iter_allowed
 );
 
-  logic       hsync, vsync, display_on;
+  logic       hsync, vsync, display_on, in_grid;
   logic [1:0] R, G, B;
   logic [9:0] pix_x, pix_y;
 
@@ -47,14 +47,17 @@ module vga #(
       .vpos       (pix_y),
       .display_on (display_on),
       .col_idx    (col_idx),
-      .row_idx    (row_idx)
+      .row_idx    (row_idx),
+      .pixel_col_offset (),
+      .pixel_row_offset (),
+      .in_grid    (in_grid)
   );
 
   
   vga_get_pixel_color um_vga_get_pixel_color (
       .clk         (clk),
       .reset_n     (reset_n),
-      .display_on  (display_on),
+      .display_on  (in_grid),  // black outside the grid
       .cell_memory (cell_memory),
       .R           (R),
       .G           (G),
