@@ -13,18 +13,6 @@ module project_datapath #(
     input logic running,
     input logic next_iter_busy,
 
-    input logic button_up,
-    input logic button_down,
-    input logic button_left,
-    input logic button_right,
-    input logic button_set,
-    input logic button_start_stop,
-    input logic button_cursor_on_off,
-    input logic button_bounded_board,
-    input logic button_speed_sim_up,
-    input logic button_speed_sim_down,
-    input logic button_reset,
-
     output logic [7:0] uo_out,  // Dedicated outputs
     input logic testing,
 
@@ -254,9 +242,7 @@ module project_datapath #(
       .clk(clk),
       .reset_n(reset_n),
       .uo_out(uo_out),
-      .cursor_on(cursor_on_display),
       .running(running_display),
-      .cursorpos(cursorpos_display),
       .cell_memory(data_out),
       .col_idx(vga_col_idx),
       .row_idx(vga_row_idx),
