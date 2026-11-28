@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">Game of Life on silicon</title>
+  <desc id="desc">A glowing cellular automaton grid beside the project title.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101a30"/><stop offset="1" stop-color="#07101f"/></linearGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#263d50" stroke-width="1"/></pattern>
+    <linearGradient id="accent"><stop stop-color="#70f5c2"/><stop offset="1" stop-color="#43b8e9"/></linearGradient>
+  </defs>
+  <rect width="1200" height="360" rx="20" fill="url(#bg)"/>
+  <path d="M0 308H1200" stroke="#20344a"/>
+  <rect x="48" y="45" width="190" height="29" rx="14.5" fill="#173b3e"/>
+  <text x="64" y="65" fill="#83eccd" font-family="Arial, sans-serif" font-size="12" font-weight="bold" letter-spacing="2">TINY TAPEOUT  /  VGA</text>
+  <text x="48" y="147" fill="#f4f8fc" font-family="Arial, sans-serif" font-size="58" font-weight="bold">GAME OF LIFE</text>
+  <text x="50" y="194" fill="url(#accent)" font-family="Arial, sans-serif" font-size="32" font-weight="bold" letter-spacing="4">ON SILICON</text>
+  <text x="50" y="249" fill="#a6bbca" font-family="Arial, sans-serif" font-size="18">A cellular automaton, built in hardware.</text>
+  <text x="50" y="338" fill="#7590a3" font-family="Arial, sans-serif" font-size="12" letter-spacing="2">SYSTEMVERILOG  ·  10 × 10 CELLS  ·  640 × 480 VGA</text>
+  <g transform="translate(804 30)">
+    <rect width="300" height="300" rx="6" fill="#0a1627" stroke="#2c4e5d"/>
+    <rect width="300" height="300" fill="url(#grid)"/>
+    <g fill="#71e9c1"><rect x="151" y="61" width="28" height="28"/><rect x="181" y="91" width="28" height="28"/><rect x="121" y="121" width="28" height="28"/><rect x="151" y="121" width="28" height="28"/><rect x="181" y="121" width="28" height="28"/></g>
+    <g fill="#46afd0" opacity=".26"><rect x="31" y="211" width="28" height="28"/><rect x="61" y="211" width="28" height="28"/><rect x="31" y="241" width="28" height="28"/><rect x="61" y="241" width="28" height="28"/></g>
+  </g>
+</svg>
