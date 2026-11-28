@@ -3,13 +3,16 @@
 
 /*
 Deel Logica
-L_decider gets a cell and its 8 neighbours and computes the cell's next state with one of two rules:
-  rule_sel = 0: Brian's Brain   (3 states: ready, firing, dying)
-  rule_sel = 1: organic ripple  (2 states, D = (Q ^ N) & (W | ~SE))
+L_decider gets a cell and its 8 neighbours and computes the cell's next state with one of four rules:
+  rule_sel = 00: Brian's Brain   (3 states: ready, firing, dying)
+  rule_sel = 01: organic ripple  (2 states, D = (Q ^ N) & (W | ~SE))
+
+  rule_sel = 10: reflecting XOR wave
+  rule_sel = 11: (N xor S) or (E xor W)
 
 Cell state = {q1, q0}:
   q0 = firing (Brian's Brain) / alive (ripple)
-  q1 = dying  (Brian's Brain only, always 0 in ripple mode)
+  q1 = dying in Brain, previous q0 in wave, otherwise 0
 
 The rule logic itself is gate-level Verilog generated from the xschem NAND schematics:
   brain_rc             (brain_logic.v):  out = ready & exactly-2-of-8-neighbours-firing
@@ -25,7 +28,7 @@ module L_decider (
     input logic cel,     // q0 of the current cell
     input logic cel_q1,  // q1 of the current cell
     input logic [7:0] neighbours,  // q0 of the 8 neighbours
-    input logic rule_sel,  // 0 = Brian's Brain, 1 = organic ripple
+    input logic [1:0] rule_sel,  // 00 Brain, 01 ripple, 10 wave, 11 cross XOR
     input mode_pkg::mode_e d_mode,
     input logic row_max,
     input logic row_0,
@@ -83,9 +86,22 @@ module L_decider (
   );
 
   // Brian's Brain: ready -> firing (if exactly 2 firing neighbours), firing -> dying, dying -> ready
-  // Ripple: q1 is cleared, so switching rules never leaves cells stuck in "dying"
-  assign L_new_cel = rule_sel ? rp_next : bb_next;
-  assign L_new_q1  = cel & ~rule_sel;
+  // Ripple and cross XOR clear q1.
+  // The missing neighbour equals the current cell at a reflecting wall.
+  wire wave_next = cel_q1 ^ (row_0 ? cel : neighbours[0]) ^
+                   (row_max ? cel : neighbours[4]) ^
+                   (col_0 ? cel : neighbours[6]) ^
+                   (col_max ? cel : neighbours[2]);
+  wire cross_next = (nb[0] ^ nb[4]) | (nb[2] ^ nb[6]);
+  always_comb begin
+    case (rule_sel)
+      2'b00: begin L_new_cel = bb_next; L_new_q1 = cel; end
+      2'b01: begin L_new_cel = rp_next; L_new_q1 = 1'b0; end
+      2'b10: begin L_new_cel = wave_next; L_new_q1 = cel; end
+      2'b11: begin L_new_cel = cross_next; L_new_q1 = 1'b0; end
+      default: begin L_new_cel = 1'b0; L_new_q1 = 1'b0; end
+    endcase
+  end
 
 endmodule
 

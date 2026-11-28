@@ -11,7 +11,8 @@ Neighbour bits: 0=N 1=NE 2=E 3=SE 4=S 5=SW 6=W 7=NW
 
 module tb_L_decider ();
 
-    logic clk, reset_n, cel, cel_q1, rule_sel, row_0, row_max, col_0, col_max;
+    logic clk, reset_n, cel, cel_q1, row_0, row_max, col_0, col_max;
+    logic [1:0] rule_sel;
     logic [7:0] neighbours;
     mode_pkg::mode_e d_mode;
     logic L_new_cel, L_new_q1;
@@ -43,7 +44,7 @@ module tb_L_decider ();
 
     // Behavioural reference, written independently of the gate-level NAND netlists
     function automatic logic [1:0] ref_next(input logic q0, input logic q1, input logic [7:0] nb_in,
-                                            input logic rule, input logic bounded,
+                                            input logic [1:0] rule, input logic bounded,
                                             input logic r0, input logic rmax, input logic c0, input logic cmax);
         logic [7:0] nb;
         int count;
@@ -54,7 +55,12 @@ module tb_L_decider ();
             if (c0)   begin nb[5] = 0; nb[6] = 0; nb[7] = 0; end
             if (cmax) begin nb[1] = 0; nb[2] = 0; nb[3] = 0; end
         end
-        if (rule == 1'b0) begin  // Brian's Brain, returns {q1, q0}
+        if (rule == 2'b10) begin
+            return {q0, q1 ^ (r0 ? q0 : nb_in[0]) ^ (rmax ? q0 : nb_in[4]) ^
+                        (c0 ? q0 : nb_in[6]) ^ (cmax ? q0 : nb_in[2])};
+        end else if (rule == 2'b11) begin
+            return {1'b0, (nb[0] ^ nb[4]) | (nb[2] ^ nb[6])};
+        end else if (rule == 2'b00) begin  // Brian's Brain, returns {q1, q0}
             count = 0;
             for (int i = 0; i < 8; i++) count += nb[i];
             if (q0) return 2'b10;                   // firing -> dying
@@ -70,12 +76,12 @@ module tb_L_decider ();
         if (bounded) d_mode = mode_pkg::BOUNDED;
         else d_mode = mode_pkg::TORUS;
         {row_0, row_max, col_0, col_max} = edges;
-        for (int rule = 0; rule < 2; rule++) begin
-            for (int state = 0; state < 3; state++) begin  // 0 ready, 1 firing, 2 dying
+        for (int rule = 0; rule < 4; rule++) begin
+            for (int state = 0; state < 4; state++) begin  // 0 ready, 1 firing, 2 dying
                 for (int n = 0; n < 256; n++) begin
-                    rule_sel = rule[0];
-                    cel = (state == 1);
-                    cel_q1 = (state == 2);
+                    rule_sel = rule[1:0];
+                    cel = state[0];
+                    cel_q1 = state[1];
                     neighbours = n[7:0];
                     #1;
                     exp = ref_next(cel, cel_q1, neighbours, rule_sel, bounded, row_0, row_max, col_0, col_max);

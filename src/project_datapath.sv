@@ -12,7 +12,7 @@ module project_datapath #(
     input logic reset_speed,
     input logic running,
     input logic next_iter_busy,
-    input logic switch_rule_sel,
+    input logic [1:0] switch_rule_sel,
 
     input logic button_start, button_stop, button_bounded_board,
     input logic button_speed_sim_up, button_speed_sim_down, button_reset,
@@ -58,7 +58,8 @@ module project_datapath #(
 
   // nog interne wires
   logic L_new_cel, L_write_enable, L_toggle_read, L_copying;
-  logic bounded_board, ripple_meta, ripple_sync, rule_sel;
+  logic bounded_board;
+  logic [1:0] ripple_meta, ripple_sync, rule_sel;
   logic q1_in, q1_out, L_new_q1;
   logic [row_bits - 1:0] L_row;
   logic [col_bits - 1:0] L_col;
@@ -105,9 +106,9 @@ module project_datapath #(
   // One rule applies to the whole generation, even if the pin changes mid-scan.
   always_ff @(posedge clk or negedge reset_n) begin
     if (!reset_n) begin
-      ripple_meta <= 1'b0;
-      ripple_sync <= 1'b0;
-      rule_sel <= 1'b0;
+      ripple_meta <= 2'b00;
+      ripple_sync <= 2'b00;
+      rule_sel <= 2'b00;
     end else begin
       ripple_meta <= switch_rule_sel;
       ripple_sync <= ripple_meta;

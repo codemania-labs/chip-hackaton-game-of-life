@@ -6,7 +6,7 @@ from cocotb.triggers import ClockCycles
 async def reset_and_controls(dut):
     cocotb.start_soon(Clock(dut.clk, 40, unit="ns").start())
     dut.ena.value = 1
-    dut.ui_in.value = 1 << 4  # shortened debounce
+    dut.ui_in.value = 0  # accelerated simulation uses the TESTING parameter
     dut.uio_in.value = 0
     dut.reset_n.value = 0
     await ClockCycles(dut.clk, 10)
@@ -19,9 +19,9 @@ async def reset_and_controls(dut):
     for button, expected_running, wait_cycles in (
         (5, 1, 0), (0, 0, 0), (5, 1, 0), (3, 0, 0)
     ):
-        dut.ui_in.value = (1 << 4) | (1 << button)
+        dut.ui_in.value = 1 << button
         await ClockCycles(dut.clk, 30)
-        dut.ui_in.value = 1 << 4
+        dut.ui_in.value = 0
         await ClockCycles(dut.clk, 30 + wait_cycles)
         if controller is not None:
             assert int(controller.running.value) == expected_running
