@@ -19,7 +19,7 @@ There is no manual cell-editing interface. Inputs are sampled and debounced, so 
 
 **Organic ripple** uses two states. Its next state is `(Q XOR N) AND (W OR NOT SE)`, where Q is the current cell and N, W and SE are its north, west and south-east neighbors. A value of 1 is shown in white. The rule selection is captured at generation boundaries.
 
-**Reflecting wave** computes the XOR of the four cardinal neighbors and the cell’s previous state. At every edge, missing neighbors equal the current cell, regardless of the edge switch. The second state bit stores the previous cell state.
+**Reflecting wave** computes the XOR of the four cardinal neighbors and the cell's previous state. At every edge, missing neighbors equal the current cell, regardless of the edge switch. The second state bit stores the previous cell state.
 
 **Cross XOR** computes `(N XOR S) OR (E XOR W)` using the selected edge mode. It clears the second state bit. When changing rules, existing state bits are interpreted according to the newly selected rule; reset to start from a freshly seeded board.
 
