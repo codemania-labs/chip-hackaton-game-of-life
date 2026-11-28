@@ -1,10 +1,12 @@
 from PIL import Image
 import numpy as np
-from pyConway import Grid, PyConway
+from pyCA import Grid, PyCA, FIRING, BRAIN, RIPPLE
 from pathlib import Path
 
 # Voornamelijk geschreven door Sieben, hulp van Claude en Gemini voor syntax met png's
-# Verifiëert of de door vga gegeneerde png's voldoen aan de regels van Conway's game of life
+# Verifies that the PNGs generated from the VGA output follow the chip's rules (Brian's Brain, organic ripple)
+# The VGA only shows the firing bit (white); dying cells look like ready cells (black). The model (pyCA) keeps
+# track of the dying cells itself, and only the firing bit is compared with the screen.
 # moet opgeroepen worden in een andere file (test.py)
 # run door eerst 'cd test' en dan 'python verify_PNGs.py'
 
@@ -51,10 +53,24 @@ def png_to_grid(png_path, ROWS, COLS):
     return g
 
 
-def verify_PNGs(folder_path, mode, ROWS, COLS):
+def visible(grid):
+    """What the VGA shows: 1 for firing cells, 0 for ready and dying cells."""
+    g = Grid(grid.get_rows(), grid.get_cols())
+    for row in range(grid.get_rows()):
+        for col in range(grid.get_cols()):
+            g.set(row, col, int(grid.get(row, col) == FIRING))
+    return g
+
+
+def verify_PNGs(folder_path, mode, ROWS, COLS, switch_to_ripple=False):
+    """Check every frame against the model. The run starts with Brian's Brain (rule switch = 0).
+    With switch_to_ripple=True the test flips the rule switch during the run: the frame where the
+    switch takes effect isn't known exactly, so one change from Brian's Brain to ripple is allowed
+    (the two rules give different results on every frame of the test pattern), and it must happen."""
     folder_path = Path(folder_path)
     sim_starting = True
     frame_count = 1
+    rule = BRAIN
 
     pngs = sorted(folder_path.glob('vga_screen_capture_*.png'))
 
@@ -65,27 +81,40 @@ def verify_PNGs(folder_path, mode, ROWS, COLS):
         print(png.name)
 
         if(sim_starting):
-            if not includes_color(png, (0, 0, 255)): # frames met blauw hebben een cursos
+            if not includes_color(png, (0, 0, 255)): # frames met blauw hebben een cursor
                 sim_starting = False
 
+                # cells set by hand are firing or ready, never dying
                 grid = png_to_grid(png, ROWS, COLS)
-                conway = PyConway(grid, mode)
+                model = PyCA(grid, mode, rule)
 
         else:
-            print(f"frame {frame_count}")
+            current_grid = png_to_grid(png, ROWS, COLS)
+            expected = visible(model.peek(rule))
+
+            if not current_grid.equal(expected) and switch_to_ripple and rule == BRAIN                     and current_grid.equal(visible(model.peek(RIPPLE))):
+                rule = RIPPLE
+                print(f"frame {frame_count}: rule switch to organic ripple took effect")
+                expected = current_grid
+
+            print(f"frame {frame_count} ({'brain' if rule == BRAIN else 'ripple'})")
             frame_count += 1
 
-            conway.advance()
-
-            current_grid = png_to_grid(png, ROWS, COLS)
-
-            if not current_grid.equal(conway.get_grid()):
+            if not current_grid.equal(expected):
                 print("gekregen grid")
                 current_grid.print()
                 print("verwacht grid")
-                conway.get_grid().print()
+                expected.print()
                 print("deze test neemt aan dat de simulatie elke frame geüpdate wordt")
                 raise AssertionError(f"{png}: resultaat is algoritmisch fout (bekijk zelf de png)")
+
+            model.rule = rule
+            model.advance()
+
+    if frame_count == 1:
+        raise AssertionError("geen frames na de start gevonden")
+    if switch_to_ripple and rule != RIPPLE:
+        raise AssertionError("the rule switch to organic ripple never showed up in the frames")
 
     print("Algoritmische verificatie van png's complete!")
 

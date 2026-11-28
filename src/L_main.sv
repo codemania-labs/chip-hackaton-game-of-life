@@ -19,12 +19,15 @@ module L_main #(
     input logic L_next_iter, // start de berekening van de volgende iteratie van de simulatie. Is klaar wanneer L_idle weer hoog is
     input mode_pkg::mode_e L_mode, // TORUS of BOUNDED
     input logic old_cel,
+    input logic old_q1, // dying bit of the current cell (Brian's Brain)
+    input logic L_rule_sel, // 0 = Brian's Brain, 1 = organic ripple
     input logic [7:0] neighbours,
 
     output logic L_idle,
     output logic [$clog2(row_count) - 1:0] L_row,
     output logic [$clog2(col_count) - 1:0] L_col,
     output logic L_new_cel,
+    output logic L_new_q1,
     output logic L_write_enable,
     output logic L_copying,
     output logic L_toggle_read
@@ -64,8 +67,11 @@ module L_main #(
         .d_mode(d_mode),
         .address_max(address_max),
         .old_cel(old_cel),
+        .old_q1(old_q1),
+        .rule_sel(L_rule_sel),
         .neighbours(neighbours),
         .L_new_cel(L_new_cel),
+        .L_new_q1(L_new_q1),
         .L_row(L_row),
         .L_col(L_col)
     );

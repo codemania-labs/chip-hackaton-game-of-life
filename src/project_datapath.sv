@@ -24,6 +24,7 @@ module project_datapath #(
     input logic button_speed_sim_up,
     input logic button_speed_sim_down,
     input logic button_reset,
+    input logic switch_rule_sel,  // 0 = Brian's Brain, 1 = organic ripple (a switch, not a button)
 
     output logic [7:0] uo_out,  // Dedicated outputs
     input logic testing,
@@ -64,12 +65,13 @@ module project_datapath #(
   );
 
   // nog interne wires
-  logic L_new_cel, L_write_enable, L_toggle_read, L_copying;
+  logic L_new_cel, L_new_q1, L_write_enable, L_toggle_read, L_copying;
   logic bounded_board;
   logic [row_bits - 1:0] L_row;
   logic [col_bits - 1:0] L_col;
   logic next_iter_allowed;
   logic data_in, active_board_read, active_board_write, toggle_read, write_enable, data_out;
+  logic q1_in, q1_out;  // dying bit (Brian's Brain), only stored in board0
   logic [row_bits-1:0] read_address_row, write_address_row, vga_row_idx;
   logic [col_bits-1:0] read_address_col, write_address_col, vga_col_idx;
   logic [row_bits+col_bits-1:0] cursorpos;
@@ -81,6 +83,27 @@ module project_datapath #(
   always_comb begin
     if (bounded_board) L_mode = mode_pkg::BOUNDED;
     else L_mode = mode_pkg::TORUS;
+  end
+
+  // wires from the Input module (declared before first use)
+  logic [row_bits-1:0] input_write_address_row;
+  logic [col_bits-1:0] input_write_address_col;
+  logic set_rise;
+  logic cursor_on;
+
+  // Rule select: synchronise the external switch (2 flip-flops), then only take over a new value when an
+  // iteration starts, so one generation is never computed half with one rule and half with the other.
+  logic [1:0] rule_sel_sync;
+  logic rule_sel;
+
+  always_ff @(posedge clk or negedge reset_n) begin
+    if (!reset_n) begin
+      rule_sel_sync <= 2'b00;
+      rule_sel      <= 1'b0;
+    end else begin
+      rule_sel_sync <= {rule_sel_sync[0], switch_rule_sel};
+      if (next_iter) rule_sel <= rule_sel_sync[1];
+    end
   end
 
   // Latch input writes so they only get applied during vertical blanking
@@ -113,22 +136,19 @@ module project_datapath #(
       .L_next_iter(next_iter),
       .L_mode(L_mode),
       .old_cel(data_out),
+      .old_q1(q1_out),
+      .L_rule_sel(rule_sel),
       .neighbours(neighbour_out),
 
       .L_idle(L_idle),
       .L_row(L_row),
       .L_col(L_col),
       .L_new_cel(L_new_cel),
+      .L_new_q1(L_new_q1),
       .L_write_enable(L_write_enable),
       .L_copying(L_copying),
       .L_toggle_read(L_toggle_read)
   );
-
-  // meer interne wires
-  logic [row_bits-1:0] input_write_address_row;
-  logic [col_bits-1:0] input_write_address_col;
-  logic set_rise;
-  logic cursor_on;
 
   Input #(
       .ROW_COUNT(row_count),
@@ -174,6 +194,7 @@ module project_datapath #(
 
       if (L_copying) data_in = data_out;
       else data_in = L_new_cel;
+      q1_in = L_new_q1;  // only written to board0 (not during the copy phase)
 
       active_board_read = !L_copying;
       active_board_write = L_copying;
@@ -194,7 +215,8 @@ module project_datapath #(
       write_address_row = pending_write_row;
       write_address_col = pending_write_col;
 
-      data_in = ~data_out;
+      data_in = ~data_out;  // the set button toggles firing <-> ready
+      q1_in   = 1'b0;       // and always clears dying
 
       active_board_read = 1'b0;
       active_board_write = 1'b0;
@@ -210,6 +232,7 @@ module project_datapath #(
       .clk(clk),
       .reset_n(reset_n),
       .data_in(data_in),
+      .q1_in(q1_in),
       .read_address_row(read_address_row),
       .read_address_col(read_address_col),
       .write_address_row(write_address_row),
@@ -221,7 +244,8 @@ module project_datapath #(
       .neighbour_out(neighbour_out),
       .manual_reset(manual_reset),
 
-      .data_out(data_out)
+      .data_out(data_out),
+      .q1_out(q1_out)
   );
 
   assign cursorpos = {input_write_address_col, input_write_address_row};  // vga gebruikt {col, row}
@@ -257,7 +281,7 @@ module project_datapath #(
       .cursor_on(cursor_on_display),
       .running(running_display),
       .cursorpos(cursorpos_display),
-      .cell_memory(data_out),
+      .cell_memory(data_out),  // firing bit only (the VGA shows dying cells like ready ones)
       .col_idx(vga_col_idx),
       .row_idx(vga_row_idx),
       .next_iter_allowed(next_iter_allowed)

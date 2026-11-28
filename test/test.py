@@ -7,6 +7,8 @@ Button bit mapping in ui_in:
   ui_in[4] = set
   ui_in[5] = start/stop
   ui_in[6] = cursor on/off
+uio_in:
+  uio_in[3] = rule select switch (0 = Brian's Brain, 1 = organic ripple)
 """
 
 import cocotb
@@ -23,13 +25,16 @@ GL = os.environ.get("GATES") == "yes"
 # ui_in
 UP, DOWN, LEFT, RIGHT, SET, START_STOP, CURSOR, BOUNDED = 0, 1, 2, 3, 4, 5, 6, 7
 # uio_in
-SPEED_UP, SPEED_DOWN, RESET, TESTING = 0, 1, 2, 7
+SPEED_UP, SPEED_DOWN, RESET, RULE, TESTING = 0, 1, 2, 3, 7
 
 # Number of frames to capture and verify. The capture now only starts once the
 # simulation is running, so all of these are simulation frames (the earlier
 # version captured 12 frames of which 6 still showed the cursor and were
 # skipped by verify_PNGs, so this checks the same 5 Conway generations).
 NUM_FRAMES = 6
+# After this many frames the rule switch is flipped to organic ripple, and NUM_FRAMES_RIPPLE more frames are
+# captured. verify_PNGs finds the frame where the switch took effect by itself.
+NUM_FRAMES_RIPPLE = 4
 
 FRAME = 39.722 * 420000  # ns, one full frame
 
@@ -123,7 +128,7 @@ async def test_project(dut):
     await move_and_settle_ui_in(dut, clear_bits=[TESTING], set_bits=[SET])
     await Timer(FRAME, unit="ns")  # Wait one frame
 
-    # Conway's Game of Life glider pattern:
+    # Start pattern (it's a glider in Conway; Brian's Brain turns it into its own glider):
     #   . X .
     #   . . X
     #   X X X
@@ -200,9 +205,13 @@ async def test_project(dut):
     await print_board(dut)
 
     frames = await cap.wait_for_frames(NUM_FRAMES)
+
+    # Flip the rule switch to organic ripple (TESTING stays on)
+    dut.uio_in.value = int(dut.uio_in.value) | (1 << RULE) | (1 << TESTING)
+    frames = await cap.wait_for_frames(NUM_FRAMES + NUM_FRAMES_RIPPLE)
     cap.stop()
 
-    cap.check_timing(require_frames=NUM_FRAMES)
+    cap.check_timing(require_frames=NUM_FRAMES + NUM_FRAMES_RIPPLE)
     cap.save_gif()
 
     # Algoritmische verificatie: zie andere file
@@ -210,6 +219,6 @@ async def test_project(dut):
     # De parameters voor ROWS en COLS werken niet in de GL simulatie
     # mode 0 is TORUS, 1 BOUNDED
     if not GL:
-        verify_PNGs("output", mode=0, ROWS=ROWS, COLS=COLS)
+        verify_PNGs("output", mode=0, ROWS=ROWS, COLS=COLS, switch_to_ripple=True)
     else:
-        verify_PNGs("output", mode=0, ROWS=12, COLS=16)
+        verify_PNGs("output", mode=0, ROWS=12, COLS=16, switch_to_ripple=True)

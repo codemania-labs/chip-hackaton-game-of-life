@@ -13,25 +13,32 @@ endif
 TOPLEVEL_LANG   ?= verilog
 SRC_DIR          = $(PWD)/../src
 VERILOG_INCLUDE_DIRS += $(SRC_DIR)
-VERILOG_INCLUDE_DIRS += $(SRC_DIR)/vga
-VERILOG_INCLUDE_DIRS += $(SRC_DIR)/register_board
-VERILOG_INCLUDE_DIRS += $(SRC_DIR)/logica
-VERILOG_INCLUDE_DIRS += $(SRC_DIR)/Input
 
-# RTL sources needed for the top-level Conway design.
-# Order matters: sim_speed_pkg must come before anything that
-# references sim_speed_pkg::speed_e (e.g. project_datapath.sv).
+# RTL sources needed for the top-level design (all flat in src/ since the
+# "prepare for vga playground" commit; same list as info.yaml).
+# Order matters: sim_speed_pkg and mode_pkg (in L_controller.sv) must come
+# before anything that references them (e.g. project_datapath.sv).
 PROJECT_SOURCES := \
 	$(SRC_DIR)/sim_speed.sv \
-	$(SRC_DIR)/logica/L_controller.sv \
+	$(SRC_DIR)/L_controller.sv \
 	$(SRC_DIR)/next_iter_countdown.sv \
 	$(SRC_DIR)/project_controller.sv \
 	$(SRC_DIR)/project_datapath.sv \
-	$(filter-out $(SRC_DIR)/logica/L_controller.sv, $(wildcard $(SRC_DIR)/logica/L_*.sv)) \
-	$(filter-out %/tb_%,$(wildcard $(SRC_DIR)/register_board/*.sv)) \
-	$(SRC_DIR)/vga/vga.sv \
-	$(filter-out %/tb_%,$(wildcard $(SRC_DIR)/Input/*.sv)) \
-	$(wildcard $(SRC_DIR)/vga/vga_*.sv) \
+	$(SRC_DIR)/brain_logic.v \
+	$(SRC_DIR)/ripple_logic.v \
+	$(SRC_DIR)/L_datapath.sv \
+	$(SRC_DIR)/L_decider.sv \
+	$(SRC_DIR)/L_main.sv \
+	$(SRC_DIR)/L_rowcol_counter.sv \
+	$(SRC_DIR)/register_board.sv \
+	$(SRC_DIR)/vga.sv \
+	$(SRC_DIR)/vga_get_cell_idx.sv \
+	$(SRC_DIR)/vga_get_cell_type.sv \
+	$(SRC_DIR)/vga_get_pixel_color.sv \
+	$(SRC_DIR)/vga_hvsync_generator.sv \
+	$(SRC_DIR)/Input.sv \
+	$(SRC_DIR)/Debouncer.sv \
+	$(SRC_DIR)/Edge_detection.sv \
 	$(SRC_DIR)/project.sv
 
 ifneq ($(GATES),yes)

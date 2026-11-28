@@ -36,7 +36,8 @@ module tt_um_kul_conway (
       button_speed_sim_up,
       button_speed_sim_down,
       button_bounded_board,
-      button_reset;
+      button_reset,
+      switch_rule_sel;
 
   assign button_up = ui_in[0];
   assign button_down = ui_in[1];
@@ -49,6 +50,7 @@ module tt_um_kul_conway (
   assign button_speed_sim_up = uio_in[0];
   assign button_speed_sim_down = uio_in[1];
   assign button_reset = uio_in[2];
+  assign switch_rule_sel = uio_in[3];  // 0 = Brian's Brain, 1 = organic ripple
   assign testing = uio_in[7]; // Als hoog is gaat logica elke frame updaten (zodat logica ook in de gate-level simulatie getest kan worden)
                               // én is de debounce onbruikbaar kort → enkel voor virtuele simulatie
                                 
@@ -94,6 +96,7 @@ module tt_um_kul_conway (
       .button_speed_sim_up(button_speed_sim_up),
       .button_speed_sim_down(button_speed_sim_down),
       .button_reset(button_reset),
+      .switch_rule_sel(switch_rule_sel),
 
       .uo_out (uo_out),
       .testing(testing),

@@ -16,13 +16,16 @@ module L_datapath #(
     input logic advance_grid,
     input logic reset_address,
     input logic old_cel,
+    input logic old_q1,
+    input logic rule_sel,  // 0 = Brian's Brain, 1 = organic ripple
     input logic [7:0] neighbours,
     input mode_pkg::mode_e d_mode,
 
     output logic address_max,
     output logic [$clog2(row_count) - 1:0] L_row,
     output logic [$clog2(col_count) - 1:0] L_col,
-    output logic L_new_cel
+    output logic L_new_cel,
+    output logic L_new_q1
 );
 
     localparam int row_bits = $clog2(row_count);
@@ -52,13 +55,16 @@ module L_datapath #(
         .clk(clk),
         .reset_n(reset_n),
         .cel(old_cel),
+        .cel_q1(old_q1),
         .neighbours(neighbours),
+        .rule_sel(rule_sel),
         .d_mode(d_mode),
         .row_0(row_0),
         .col_0(col_0),
         .row_max(row_max),
         .col_max(col_max),
-        .L_new_cel(L_new_cel)
+        .L_new_cel(L_new_cel),
+        .L_new_q1(L_new_q1)
     );
 
 endmodule

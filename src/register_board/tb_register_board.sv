@@ -33,6 +33,8 @@ module tb_register_board ();
         .reset_n(reset_n),
 
         .data_in(data_in),
+        .q1_in(1'b0),
+        .manual_reset(1'b0),
 
         .active_board_read(active_board_read),
         .toggle_read(toggle_read),
@@ -46,7 +48,8 @@ module tb_register_board ();
         .write_address_col(write_address_col),
 
         .neighbour_out(neighbour_out),
-        .data_out(data_out)
+        .data_out(data_out),
+        .q1_out()
     );
 
     integer i;

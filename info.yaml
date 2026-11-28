@@ -1,9 +1,9 @@
 # Tiny Tapeout project information
 project:
-  title: "Interactive Conway's Game of Life" # Project title
+  title: "Interactive Brian's Brain & Organic Ripple" # Project title
   author: "Mathias Van Nuland, Sander Vanlessen, Sieben De Witte" # Your name
   discord: "mathiasvan" # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description: "Interactive VGA Conway's Game of Life on Tiny Tapeout with toggleable bounded/toroidal modes and cursor-based cell editing." # One line description of what your project does
+  description: "Interactive VGA cellular automaton (Brian's Brain or organic ripple, selectable) with toggleable bounded/toroidal modes and cursor-based cell editing." # One line description of what your project does
   language: "SystemVerilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz: 25175000 # Clock frequency in Hz (or 0 if not applicable)
 
@@ -30,6 +30,8 @@ project:
     - "vga.sv"
     - "L_datapath.sv"
     - "L_decider.sv"
+    - "brain_logic.v"
+    - "ripple_logic.v"
     - "L_main.sv"
     - "L_rowcol_counter.sv"
     - "register_board.sv"
@@ -64,7 +66,7 @@ pinout:
   uio[0]: "button_speed_sim_up"
   uio[1]: "button_speed_sim_down"
   uio[2]: "button_reset"
-  uio[3]: ""
+  uio[3]: "rule_select" # switch: 0 = Brian's Brain, 1 = organic ripple
   uio[4]: ""
   uio[5]: ""
   uio[6]: ""

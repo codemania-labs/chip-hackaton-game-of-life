@@ -25,6 +25,7 @@ module register_board #(
     input logic clk,
     input logic reset_n,
     input logic data_in,
+    input logic q1_in,  // dying bit (Brian's Brain), only stored in board0
     input logic [$clog2(row_count) - 1:0] read_address_row,
     input logic [$clog2(col_count) - 1:0] read_address_col,
     input logic [$clog2(row_count) - 1:0] write_address_row,
@@ -36,6 +37,7 @@ module register_board #(
     input logic manual_reset,
 
     output logic data_out,
+    output logic q1_out,  // board0_q1 at the read address (always board0, also while reading board1)
     output logic [7:0] neighbour_out
 );
 
@@ -43,7 +45,9 @@ module register_board #(
     localparam int col_bits = $clog2(col_count);
     localparam [col_bits-1:0] COL_COUNT = col_bits'(col_count-1);
 
-    logic board0 [row_count - 1:0][col_count - 1:0]; // grid
+    logic board0 [row_count - 1:0][col_count - 1:0]; // grid (q0: firing / alive)
+    logic board0_q1 [row_count - 1:0][col_count - 1:0]; // grid (q1: dying). board1 doesn't need it:
+                                                        // the decider only needs q1 of the cell itself
     logic [row_count*col_count-1:0] board1 ; // previous grid
 
     integer row;
@@ -54,6 +58,7 @@ module register_board #(
             for (row=0; row < row_count; row++) begin
                 for (col=0; col < col_count; col++) begin 
                     board0[row][col] <= 1'b0;
+                    board0_q1[row][col] <= 1'b0;
                     board1[row*col_count + col] <= 1'b0;
                 end
             end
@@ -62,6 +67,7 @@ module register_board #(
             for (row=0; row < row_count; row++) begin
                 for (col=0; col < col_count; col++) begin 
                     board0[row][col] <= 1'b0;
+                    board0_q1[row][col] <= 1'b0;
                     board1[row*col_count + col] <= 1'b0;
                 end
             end
@@ -73,6 +79,7 @@ module register_board #(
                 end
                 else begin
                     board0[write_address_row][write_address_col] <= data_in;
+                    board0_q1[write_address_row][write_address_col] <= q1_in;
                 end
             end
             if (toggle_read && ~active_board_write) begin
@@ -82,6 +89,8 @@ module register_board #(
     end
 
     // combinatorisch lezen
+    assign q1_out = board0_q1[read_address_row][read_address_col];
+
     always_comb begin
         if(~active_board_read) begin
             data_out = board0[read_address_row][read_address_col];
@@ -92,26 +101,20 @@ module register_board #(
             neighbour_out = {/*7*/board1[(row_count-1)*col_count-1], /*6*/board1[row_count*col_count-1], /*5*/board1[col_count-1],
                              /*4*/board1[col_count], /*3*/board1[col_count+1], /*2*/board1[1],
                              /*1*/board1[(row_count-1)*col_count + 1], /*0*/board1[(row_count-1)*col_count]};
-            // fix voor wrapping: verticale wrapping werkt zowieso, horizontale moet gefixt worden (voor cellen aan de rand)
+            // Horizontal wrapping fix: vertical wrapping works automatically (board1 is a ring), but for cells
+            // in the first/last column the left/right neighbours are in the previous/next row of the ring.
+            // The bits are put back in their real positions (0=N 1=NE 2=E 3=SE 4=S 5=SW 6=W 7=NW), because
+            // the ripple rule uses N, W and SE individually (Conway / Brian's Brain only count neighbours).
             if (read_address_col == '0) begin
-                /*
-                alt_7 = 6
-                alt_6 = 5
-                alt_5 = 2*col_count - 1
-                omdat de positie van de buren onbelangrijk is, is er enkel een alt_7 = 2*col_count - 1 (want de normale 7 is ongeldig)
-                */
-                neighbour_out[7] = /*alt_7*/ board1[2*col_count-1];
-            end                    
+                neighbour_out[5] = /*SW*/ board1[2*col_count-1];
+                neighbour_out[6] = /*W */ board1[col_count-1];
+                neighbour_out[7] = /*NW*/ board1[row_count*col_count-1];
+            end
             if (read_address_col == col_bits'(col_count-1)) begin
-                /*
-                alt_3 = 2
-                alt_2 = 1
-                alt_1 = (row_count-2)*col_count + 1
-                voor de zelfde reden als hierboven is er enkel een alt_3 = (row_count-2)*col_count + 1
-                */
-                neighbour_out[3] = /*alt_3*/ board1[(row_count-2)*col_count + 1];
-            end 
-
+                neighbour_out[1] = /*NE*/ board1[(row_count-2)*col_count + 1];
+                neighbour_out[2] = /*E */ board1[(row_count-1)*col_count + 1];
+                neighbour_out[3] = /*SE*/ board1[1];
+            end
         end
     end
 

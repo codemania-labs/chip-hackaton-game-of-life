@@ -8,8 +8,12 @@ FLAGS    = -g2012
 
 MODULES = L_rowcol_counter L_decider L_controller
 
+# the RTL lives in src/ (one level up); the rule modules are needed by L_decider
+SRC = ..
+RULES = $(SRC)/brain_logic.v $(SRC)/ripple_logic.v
+
 simulate_%:
-	$(IVERILOG) $(FLAGS) -o sim_$*.out $(sort L_controller.sv $*.sv) tb_$*.sv
+	$(IVERILOG) $(FLAGS) -s tb_$* -o sim_$*.out $(sort $(SRC)/L_controller.sv $(SRC)/$*.sv) $(RULES) tb_$*.sv
 	./sim_$*.out
 
 .PHONY: simulate_all

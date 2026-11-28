@@ -18,17 +18,18 @@ module tb_L_main ();
 
     // L_main
     logic clk, reset_n, L_reset, L_next_iter;
-    logic L_idle, L_new_cel, L_copying, L_write_enable, L_toggle_read;
+    logic L_idle, L_new_cel, L_new_q1, L_copying, L_write_enable, L_toggle_read, L_rule_sel;
     logic [row_bits-1:0] L_row;  
     logic [col_bits-1:0] L_col;
     mode_pkg::mode_e L_mode;
     // Reg
     logic data_in, data_out, active_board_read, active_board_write, toggle_read, write_enable;
+    logic q1_in, q1_out;
     logic [7:0] neighbours;
     logic [row_bits-1:0] address_row;  
     logic [col_bits-1:0] address_col;
     // Hulpjes
-    logic init, init_write_data, init_write_enable;
+    logic init, init_write_data, init_write_q1, init_write_enable;
     logic [row_bits-1:0] init_row;  
     logic [col_bits-1:0] init_col;
 
@@ -39,9 +40,12 @@ module tb_L_main ();
         .L_next_iter(L_next_iter),
         .L_mode(L_mode),
         .old_cel(data_out),
+        .old_q1(q1_out),
+        .L_rule_sel(L_rule_sel),
         .neighbours(neighbours),
         .L_idle(L_idle),
         .L_new_cel(L_new_cel),
+        .L_new_q1(L_new_q1),
         .L_copying(L_copying),
         .L_write_enable(L_write_enable),
         .L_row(L_row),
@@ -56,6 +60,8 @@ module tb_L_main ();
         .clk(clk),
         .reset_n(reset_n),
         .data_in(data_in),
+        .q1_in(q1_in),
+        .manual_reset(1'b0),
         .active_board_read(active_board_read),
         .active_board_write(active_board_write),
         .write_enable(write_enable),
@@ -65,6 +71,7 @@ module tb_L_main ();
         .write_address_col(address_col),
         .toggle_read(toggle_read),
         .data_out(data_out),
+        .q1_out(q1_out),
         .neighbour_out(neighbours)
     );
 
@@ -72,6 +79,7 @@ module tb_L_main ();
 
         if(init) begin
             data_in = init_write_data;
+            q1_in = init_write_q1;
             write_enable = 1'b1;
             active_board_read = 1'b0;
             active_board_write = 1'b0;
@@ -84,6 +92,7 @@ module tb_L_main ();
 
             if(L_copying) data_in = data_out;
             else data_in = L_new_cel;
+            q1_in = L_new_q1;
 
             // Grids: 0 is next grid, 1 is previous grid
             active_board_read = !L_copying;
