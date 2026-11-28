@@ -13,14 +13,19 @@ async def reset_and_controls(dut):
     dut.reset_n.value = 1
     await ClockCycles(dut.clk, 20)
     assert int(dut.uio_oe.value) == 0
+    # The first preview is filled in vertical blanking.
+    await ClockCycles(dut.clk, 384_200)
     controller = getattr(dut.user_project, "u_project_controller", None)
-    for button, expected_running in ((5, 1), (0, 0), (5, 1)):
+    for button, expected_running in ((5, 1), (0, 0), (5, 0)):
         dut.ui_in.value = (1 << 4) | (1 << button)
         await ClockCycles(dut.clk, 30)
         dut.ui_in.value = 1 << 4
         await ClockCycles(dut.clk, 30)
         if controller is not None:
             assert int(controller.running.value) == expected_running
+    await ClockCycles(dut.clk, 420_000)
+    if controller is not None:
+        assert int(controller.running.value) == 1
     dut.ui_in.value = (1 << 4) | (1 << 3)
     await ClockCycles(dut.clk, 30)
     if controller is not None:
