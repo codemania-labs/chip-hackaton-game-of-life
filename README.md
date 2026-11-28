@@ -99,7 +99,7 @@ Connect buttons and a Tiny Tapeout VGA Pmod to the design. The pin assignments a
 | ui_in[6] | Rule select bit 0 |
 | ui_in[7] | Toggle bounded / torus edges |
 
-Buttons are debounced. Change the selector while paused and let both switches settle before starting. Simulation benches enable accelerated timing through the `TESTING` parameter.
+Buttons are debounced. The initial simulation speed is 4 generations/s (in simulated time). Change the selector while paused and let both switches settle before starting. Simulation benches enable accelerated timing through the `TESTING` parameter.
 
 ## Architecture
 

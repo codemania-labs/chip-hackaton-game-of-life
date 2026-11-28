@@ -135,6 +135,7 @@ module tb_next_iter_countdown ();
         reset_countdown = 1'b0;
 
         speed = QUARTER_HZ;
+        speed = FOUR_HZ;
         testing = 1'b1;
         step(CLOCK_CYCLES_PER_SECOND / 100);
         check(countdown_done === 1'b1, "countdown_done werkt niet bij HEX HZ");

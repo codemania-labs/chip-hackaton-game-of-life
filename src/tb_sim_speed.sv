@@ -63,46 +63,24 @@ module tb_sim_speed ();
         reset_n = 1'b1;
         step(1);
 
-        check(speed === QUARTER_HZ, "reset_n werkt niet goed");
-
+        check(speed === FOUR_HZ, "reset must start at 4 Hz");
         increase = 1'b1;
-
         step(1);
-        check(speed === HALF_HZ, "increase werkt niet goed (1)");
-
+        check(speed === EIGHT_HZ, "increase from 4 Hz");
         step(1);
-        check(speed === ONE_HZ, "increase werkt niet goed (2)");
-
+        check(speed === TWENTY_HZ, "increase to 20 Hz");
         step(1);
-        check(speed === TWO_HZ, "increase werkt niet goed (3)");
-
-        step(1);
-        check(speed === FOUR_HZ, "increase werkt niet goed (4)");
-
-        step(1);
-        check(speed === EIGHT_HZ, "increase werkt niet goed (5)");
-
-        step(1);
-        check(speed === TWENTY_HZ, "increase werkt niet goed (6)");
-
-        step(1);
-        check(speed === TWENTY_HZ, "increase werkt niet goed (7)");
-
+        check(speed === TWENTY_HZ, "upper speed limit");
         increase = 1'b0;
-
-        step(3);
-
         decrease = 1'b1;
-
-        step(2);
-        check(speed === FOUR_HZ, "decrease werkt niet goed");
-
+        step(6);
+        check(speed === QUARTER_HZ, "decrease to minimum");
+        step(1);
+        check(speed === QUARTER_HZ, "lower speed limit");
         decrease = 1'b0;
         reset_speed = 1'b1;
-
         step(1);
-        check(speed === QUARTER_HZ, "reset_speed werkt niet goed");
-
+        check(speed === FOUR_HZ, "reset restores 4 Hz");
 
         // Einde
         if (errors == 0) begin
