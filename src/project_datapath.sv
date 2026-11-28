@@ -203,7 +203,6 @@ module project_datapath #(
       .toggle_read(toggle_read),
       .write_enable(write_enable),
       .neighbour_out(neighbour_out),
-      .manual_reset(manual_reset),
       .load_init(load_init),
       .init_grid(init_grid[row_count*col_count-1:0]),
 

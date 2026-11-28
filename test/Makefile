@@ -38,8 +38,6 @@ PROJECT_SOURCES := \
 	$(SRC_DIR)/vga_get_pixel_color.sv \
 	$(SRC_DIR)/vga_hvsync_generator.sv \
 	$(SRC_DIR)/Input.sv \
-	$(SRC_DIR)/Debouncer.sv \
-	$(SRC_DIR)/Edge_detection.sv \
 	$(SRC_DIR)/project.sv
 
 ifneq ($(GATES),yes)
