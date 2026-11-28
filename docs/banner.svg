@@ -13,7 +13,7 @@
   <text x="48" y="147" fill="#f4f8fc" font-family="Arial, sans-serif" font-size="58" font-weight="bold">GAME OF LIFE</text>
   <text x="50" y="194" fill="url(#accent)" font-family="Arial, sans-serif" font-size="32" font-weight="bold" letter-spacing="4">ON SILICON</text>
   <text x="50" y="249" fill="#a6bbca" font-family="Arial, sans-serif" font-size="18">A cellular automaton, built in hardware.</text>
-  <text x="50" y="338" fill="#7590a3" font-family="Arial, sans-serif" font-size="12" letter-spacing="2">SYSTEMVERILOG  ·  10 × 10 CELLS  ·  640 × 480 VGA</text>
+  <text x="50" y="338" fill="#7590a3" font-family="Arial, sans-serif" font-size="12" letter-spacing="2">SYSTEMVERILOG  ·  15 × 15 CELLS  ·  640 × 480 VGA</text>
   <g transform="translate(804 30)">
     <rect width="300" height="300" rx="6" fill="#0a1627" stroke="#2c4e5d"/>
     <rect width="300" height="300" fill="url(#grid)"/>

@@ -9,17 +9,27 @@
 [![Docs](../../workflows/docs/badge.svg)](../../actions)
 [![FPGA](../../workflows/fpga/badge.svg)](../../actions)
 
-[Overview](#overview) · [Controls](#controls) · [Architecture](#architecture) · [Run the tests](#run-the-tests) · [Documentation](docs/)
+[Try it online](#try-it-online) · [Overview](#overview) · [Controls](#controls) · [Architecture](#architecture) · [Run the tests](#run-the-tests) · [Documentation](docs/)
 
 </div>
 
 ## Overview
 
-This Tiny Tapeout project implements two selectable cellular automata in SystemVerilog: Brian's Brain and organic ripple. A 10 × 10 grid evolves in hardware and is rendered as a 640 × 480 VGA signal. Start fills the board with pseudo-random live and dead cells before the simulation begins. The display reads the board registers.
+This Tiny Tapeout project implements two selectable cellular automata in SystemVerilog: Brian's Brain and organic ripple. A 15 × 15 grid evolves in hardware and is rendered as a 640 × 480 VGA signal. The board is seeded with pseudo-random cells at power-on and reset.
 
 | Grid | Display | Clock | Simulation speed |
 |:---:|:---:|:---:|:---:|
-| 10 × 10 cells | 640 × 480 VGA | 25.175 MHz | 0.25–20 generations/s |
+| 15 × 15 cells | 640 × 480 VGA | 25.175 MHz | 0.25–20 generations/s |
+
+## Try it online
+
+[**▶ Open VGA Playground**](https://vga-playground.com/?repo=https://github.com/codemania-labs/chip-hackaton-game-of-life)
+
+Choose Brian's Brain with `ui_in[6]` low, or organic ripple with it high. Pulse `ui_in[5]` to start; pulse `ui_in[0]` to pause. Pulse `ui_in[3]` for a new seeded board. For detailed controls, see [the guide](docs/info.md#try-it-in-vga-playground).
+
+![Animated reference-model preview of Brian's Brain and organic ripple](docs/automata-preview.gif)
+
+*Illustrative animation generated from the repository's Python reference model, using the same starting pattern for both rules. Open Playground above to run the actual design.*
 
 ## How it works
 
@@ -36,9 +46,9 @@ Connect buttons and a Tiny Tapeout VGA Pmod to the design. The pin assignments a
 | ui_in[0] | Stop / pause |
 | ui_in[1] | Increase simulation speed |
 | ui_in[2] | Decrease simulation speed |
-| ui_in[3] | Reset the grid |
+| ui_in[3] | Reset and seed a new board |
 | ui_in[4] | Testing mode |
-| ui_in[5] | Start / restart with a fresh grid after Stop |
+| ui_in[5] | Start / resume |
 | ui_in[6] | Rule select: 0 for Brain, 1 for Ripple |
 | ui_in[7] | Toggle bounded / torus edges |
 
@@ -59,7 +69,7 @@ Buttons ──► Input conditioning ──► Controller
 
 - **Controller:** coordinates simulation state and timing.
 - **Grid registers:** hold the current board and a copy of the previous generation.
-- **Calculation engine:** copies and updates all 100 cells in 200 calculation cycles during vertical blanking.
+- **Calculation engine:** copies and updates all 225 cells in two 225-cycle passes during vertical blanking.
 - **VGA:** turns the board state into pixels and synchronization signals.
 
 See the [architecture diagrams](docs/) and [source files](src/) for the implementation. See the [project documentation](docs/info.md) for the current pinout.
