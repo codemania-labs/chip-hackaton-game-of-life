@@ -15,7 +15,7 @@
 
 ## Overview
 
-This Tiny Tapeout project implements two selectable cellular automata in SystemVerilog: Brian's Brain and organic ripple. A 10 × 10 grid evolves in hardware and is rendered as a 640 × 480 VGA signal. Use the dedicated buttons to start or stop the simulation, control its speed and choose how the board behaves at its edges.
+This Tiny Tapeout project implements two selectable cellular automata in SystemVerilog: Brian's Brain and organic ripple. A 10 × 10 grid evolves in hardware and is rendered as a 640 × 480 VGA signal. Start fills the board with pseudo-random live and dead cells before the simulation begins. The display reads the board registers.
 
 | Grid | Display | Clock | Simulation speed |
 |:---:|:---:|:---:|:---:|
@@ -38,7 +38,7 @@ Connect buttons and a Tiny Tapeout VGA Pmod to the design. The pin assignments a
 | ui_in[2] | Decrease simulation speed |
 | ui_in[3] | Reset the grid |
 | ui_in[4] | Testing mode |
-| ui_in[5] | Start / resume |
+| ui_in[5] | Start / restart with a fresh grid after Stop |
 | ui_in[6] | Rule select: 0 for Brain, 1 for Ripple |
 | ui_in[7] | Toggle bounded / torus edges |
 
