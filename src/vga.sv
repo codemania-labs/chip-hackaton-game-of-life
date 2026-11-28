@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 /*
 
 Connects the vga modules together. See diagram for more details.
@@ -50,9 +51,7 @@ module vga #(
   );
 
   
-  vga_get_pixel_color #(
-      .COLOR_BITS(COLOR_BITS)
-  ) um_vga_get_pixel_color (
+  vga_get_pixel_color um_vga_get_pixel_color (
       .clk         (clk),
       .reset_n     (reset_n),
       .display_on  (display_on),
@@ -61,3 +60,4 @@ module vga #(
       .G           (G),
       .B           (B)
   );
+endmodule

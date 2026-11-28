@@ -121,4 +121,4 @@ def verify_PNGs(folder_path, mode, ROWS, COLS, switch_to_ripple=False):
 
 # danku Claude
 if __name__ == "__main__":
-    verify_PNGs("output", 0, 12, 16)
+    verify_PNGs("output", 0, 10, 10)

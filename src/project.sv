@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 /*
  * Copyright (c) 2024 Mathias Van Nuland, Sander Vanlessen & Sieben De Witte
  * SPDX-License-Identifier: Apache-2.0
@@ -20,50 +21,28 @@ module tt_um_kul_conway (
   assign uio_out = 0;
   assign uio_oe  = 0;
 
-  localparam int ROWS = 12;
-  localparam int COLS = 16;
+  localparam int ROWS = 10;
+  localparam int COLS = 10;
 
-  // inputknoppen
-  logic
-      button_up,
-      button_down,
-      button_left,
-      button_right,
-      button_set,
-      button_start_stop,
-      testing,
-      button_cursor_on_off,
-      button_speed_sim_up,
-      button_speed_sim_down,
-      button_bounded_board,
-      button_reset,
-      switch_rule_sel;
-
-  assign button_up = ui_in[0];
-  assign button_down = ui_in[1];
-  assign button_left = ui_in[2];
-  assign button_right = ui_in[3];
-  assign button_set = ui_in[4];
-  assign button_start_stop = ui_in[5];
-  assign button_cursor_on_off = ui_in[6];
-  assign button_bounded_board = ui_in[7];
-  assign button_speed_sim_up = uio_in[0];
-  assign button_speed_sim_down = uio_in[1];
-  assign button_reset = uio_in[2];
-  assign switch_rule_sel = uio_in[3];  // 0 = Brian's Brain, 1 = organic ripple
-  assign testing = uio_in[7]; // Als hoog is gaat logica elke frame updaten (zodat logica ook in de gate-level simulatie getest kan worden)
-                              // én is de debounce onbruikbaar kort → enkel voor virtuele simulatie
-                                
-  // Intere wires
-  logic next_iter, L_idle, L_reset, nic_reset, reset_speed, running, next_iter_busy, start_stop_rise, manual_reset;
-
+  // ui_in[5] remains start; all controls use dedicated input pins.
+  wire button_stop = ui_in[0];
+  wire button_speed_sim_up = ui_in[1];
+  wire button_speed_sim_down = ui_in[2];
+  wire button_reset = ui_in[3];
+  wire testing = ui_in[4];
+  wire button_start = ui_in[5];
+  wire switch_rule_sel = ui_in[6];
+  wire button_bounded_board = ui_in[7];
+  logic next_iter, L_idle, L_reset, nic_reset, reset_speed, running, next_iter_busy;
+  logic start_rise, stop_rise, manual_reset;
 
   project_controller u_project_controller (
       .clk(clk),
       .reset_n(rst_n),
       .next_iter(next_iter),
       .L_idle(L_idle),
-      .start_stop_rise(start_stop_rise),
+      .start_rise(start_rise),
+      .stop_rise(stop_rise),
       .manual_reset(manual_reset),
 
       .L_reset(L_reset),
@@ -85,24 +64,20 @@ module tt_um_kul_conway (
       .running(running),
       .next_iter_busy(next_iter_busy),
 
-      .button_up(button_up),
-      .button_down(button_down),
-      .button_left(button_left),
-      .button_right(button_right),
-      .button_set(button_set),
-      .button_start_stop(button_start_stop),
-      .button_cursor_on_off(button_cursor_on_off),
+      .switch_rule_sel(switch_rule_sel),
+      .button_start(button_start),
+      .button_stop(button_stop),
       .button_bounded_board(button_bounded_board),
       .button_speed_sim_up(button_speed_sim_up),
       .button_speed_sim_down(button_speed_sim_down),
       .button_reset(button_reset),
-      .switch_rule_sel(switch_rule_sel),
 
       .uo_out (uo_out),
       .testing(testing),
 
       .manual_reset(manual_reset),
-      .start_stop_rise(start_stop_rise),
+      .start_rise(start_rise),
+      .stop_rise(stop_rise),
       .next_iter(next_iter),
       .L_idle(L_idle)
   );

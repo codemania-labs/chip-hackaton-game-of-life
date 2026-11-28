@@ -1,22 +1,4 @@
-/*
-
-Calculates the pixel color based on cell type and if the pixel is in visible range.
-cell_type[1] = cursor on/off, cell_type[0] = cell alive/dead (per updated vga_get_cell_type.sv)
-
-- cell_type: 2 bits
---> [1]=0, [0]=0: dead, no cursor       -> black/grey
---> [1]=0, [0]=1: alive, no cursor      -> white
---> [1]=1, [0]=0: dead, cursor present  -> diamond blue overlay on dead background
---> [1]=1, [0]=1: alive, cursor present -> diamond blue overlay on alive background
-
-R, G, and B are registered (1 clock cycle delay). This is because hsync and vsync also come from a register in
-vga_hvsync_generator.sv, and therefore lag 1 cycle behind hpos/vpos.
-Without this register, the color would appear on the pins 1 pixel too early relative to the sync signals,
-causing the image to shift 1 pixel to the left and making the first column 39 pixels wide instead of 40.
-
-Created by Mathias Van Nuland
-
-*/
+// Generate registered monochrome RGB, including black during blanking.
 
 `timescale 1ns / 1ps
 
@@ -32,18 +14,11 @@ module vga_get_pixel_color (
     output logic [1:0] B
 );
 
+  logic [1:0] R_next, G_next, B_next;
   always_comb begin
-    if (cell_memory) begin
-        // alive, white
-        R_next = 2'b11;
-        G_next = 2'b11;
-        B_next = 2'b11;
-    end else begin
-        // dead, black
-        R_next = 2'b00;
-        G_next = 2'b00;
-        B_next = 2'b00;
-    end
+    R_next = (display_on && cell_memory) ? 2'b11 : 2'b00;
+    G_next = R_next;
+    B_next = R_next;
   end
 
   // Make RGB sync to clock cycles, see comments above.

@@ -6,7 +6,7 @@ Deel Logica, Sieben
 Deze file brengt alles samen van Logica
 Er is geen testbench tb_L_controller, deze wordt samen met het geheugen getest
 Per iteratie heeft deze 2×row_count×col_count klokcycli nodig.
-Voor 12x16 is dat 384 klokcycli
+Voor 10x10 is dat 200 klokcycli
 */
 
 module L_main #(
