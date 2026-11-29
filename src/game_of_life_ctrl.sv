@@ -24,7 +24,9 @@ Compared with a 225-bit LFSR that jumps 225 steps at once, this saves about 17,0
 
 module game_of_life_ctrl #(
     parameter bit BOUNDED_BOARD = 1'b0,  // 0 = wrap-around, 1 = dead borders
-    parameter int N_CELLS       = 225    // board size: 15 x 15 = 225 cells
+    parameter int N_CELLS       = 225,   // total cells to initialize
+    parameter int ROWS          = 15,
+    parameter int COLS          = 15
 ) (
     input  logic clk,            // System clock
     input  logic reset_n,        // Active-low hardware power-on reset
@@ -91,9 +93,15 @@ module game_of_life_ctrl #(
 
     assign soft_reset_rise = soft_reset & ~soft_reset_prev;
 
-    // Right-shift bit order: feeds LSB (EPFL_LOGO[0]) first, MSB (EPFL_LOGO[224]) last
-    assign logo_bit = (fill_count >= COUNT_BITS'(1) && fill_count <= COUNT_BITS'(225))
-                      ? EPFL_LOGO[COUNT_BITS'(225) - fill_count]
+    // Keep the original 15x15 pattern centered when the board size changes.
+    localparam int LOGO_ROW = (ROWS > 15) ? (ROWS - 15) / 2 : 0;
+    localparam int LOGO_COL = (COLS > 15) ? (COLS - 15) / 2 : 0;
+    wire [COUNT_BITS-1:0] fill_index = COUNT_BITS'(N_CELLS) - fill_count;
+    wire [COUNT_BITS-1:0] logo_row = fill_index / COLS;
+    wire [COUNT_BITS-1:0] logo_col = fill_index % COLS;
+    assign logo_bit = (fill_count != '0 && logo_row >= LOGO_ROW && logo_row < LOGO_ROW + 15 &&
+                       logo_col >= LOGO_COL && logo_col < LOGO_COL + 15)
+                      ? EPFL_LOGO[(logo_row - LOGO_ROW) * 15 + logo_col - LOGO_COL]
                       : 1'b0;
 
     assign fill_bit = mode_reg ? logo_bit : lfsr[30];

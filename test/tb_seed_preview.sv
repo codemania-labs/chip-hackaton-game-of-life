@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 module tb_seed_preview;
-  // Board size and VGA layout: N x N square cells of CELL px, centred with bars of GX px left/right
-  localparam int N = 15, NN = N * N, CELL = 32, GX = (640 - N * CELL) / 2;
+  // Board size and VGA layout: ROWS x COLS square cells of CELL px, centred with bars left/right
+  localparam int ROWS = 32, COLS = 16, NN = ROWS * COLS, CELL = 15, GX = (640 - COLS * CELL) / 2;
   logic clk = 0, rst_n = 0;
   logic [7:0] ui_in = 8'h00;
   wire [7:0] uo_out;
@@ -16,10 +16,10 @@ module tb_seed_preview;
   );
   always #5 clk = ~clk;
   // The board is in the SRAM (behavioural model): word row = q0 of that row, word 32 + row = q1
-  for (genvar r=0; r<N; r++)
-    for (genvar c=0; c<N; c++) begin
-      assign firing[N*r+c] = dut.u_project_datapath.u_sram_board.u_sram.i_SRAM_1P_behavioral.memory[r][c];
-      assign dying[N*r+c] = dut.u_project_datapath.u_sram_board.u_sram.i_SRAM_1P_behavioral.memory[32+r][c];
+  for (genvar r=0; r<ROWS; r++)
+    for (genvar c=0; c<COLS; c++) begin
+      assign firing[COLS*r+c] = dut.u_project_datapath.u_sram_board.u_sram.i_SRAM_1P_behavioral.memory[r][c];
+      assign dying[COLS*r+c] = dut.u_project_datapath.u_sram_board.u_sram.i_SRAM_1P_behavioral.memory[32+r][c];
     end
 
   wire [9:0] x = dut.u_project_datapath.u_vga.pix_x;
@@ -33,12 +33,12 @@ module tb_seed_preview;
     else if (dut.u_project_datapath.load_init) board_valid <= 1;
   end
   always @(negedge clk) if (rst_n && y < 480 && y % CELL == 0) begin
-    if (board_valid && x >= GX && x < GX + N * CELL && (x - GX) % CELL == 2) begin
-      if ({uo_out[6:4],uo_out[2:0]} !== {6{firing[N*(y/CELL)+(x-GX)/CELL]}})
+    if (board_valid && x >= GX && x < GX + COLS * CELL && (x - GX) % CELL == 2) begin
+      if ({uo_out[6:4],uo_out[2:0]} !== {6{firing[COLS*(y/CELL)+(x-GX)/CELL]}})
         $fatal(1, "VGA pixel mismatch at %d,%d", x, y);
       checked_pixels = checked_pixels + 1;
     end
-    if (((x >= 1 && x < GX) || (x > GX + N * CELL && x < 640)) && x % 16 == 5) begin
+    if (((x >= 1 && x < GX) || (x > GX + COLS * CELL && x < 640)) && x % 16 == 5) begin
       if ({uo_out[6:4],uo_out[2:0]} !== 6'b0) $fatal(1, "side bar not black at %d,%d", x, y);
       checked_bar_pixels = checked_bar_pixels + 1;
     end
@@ -78,30 +78,30 @@ module tb_seed_preview;
   endtask
 
   function automatic logic live(input integer row, col, input logic bounded);
-    if (bounded && (row < 0 || row >= N || col < 0 || col >= N))
+    if (bounded && (row < 0 || row >= ROWS || col < 0 || col >= COLS))
       return 1'b0;
-    return firing[N*((row+N)%N)+(col+N)%N];
+    return firing[COLS*((row+ROWS)%ROWS)+(col+COLS)%COLS];
   endfunction
 
   task check_iteration(input logic [1:0] rule, input logic bounded);
     logic [NN-1:0] expected_firing, expected_dying;
     integer n;
-    for (int r=0; r<N; r++)
-      for (int c=0; c<N; c++) begin
+    for (int r=0; r<ROWS; r++)
+      for (int c=0; c<COLS; c++) begin
         n = 0;
         for (int dr=-1; dr<=1; dr++)
           for (int dc=-1; dc<=1; dc++)
             if ((dr!=0 || dc!=0) && live(r+dr,c+dc,bounded)) n=n+1;
         case (rule)
-          0: expected_firing[N*r+c] = !firing[N*r+c] && !dying[N*r+c] && n==2;
-          1: expected_firing[N*r+c] = (firing[N*r+c] ^ live(r-1,c,bounded)) & (live(r,c-1,bounded) | ~live(r+1,c+1,bounded));
-          2: expected_firing[N*r+c] = dying[N*r+c] ^ (r == 0 ? firing[N*r+c] : live(r-1,c,0)) ^
-               (r == N-1 ? firing[N*r+c] : live(r+1,c,0)) ^ (c == 0 ? firing[N*r+c] : live(r,c-1,0)) ^
-               (c == N-1 ? firing[N*r+c] : live(r,c+1,0));
-          3: expected_firing[N*r+c] = (live(r-1,c,bounded) ^ live(r+1,c,bounded)) |
+          0: expected_firing[COLS*r+c] = !firing[COLS*r+c] && !dying[COLS*r+c] && n==2;
+          1: expected_firing[COLS*r+c] = (firing[COLS*r+c] ^ live(r-1,c,bounded)) & (live(r,c-1,bounded) | ~live(r+1,c+1,bounded));
+          2: expected_firing[COLS*r+c] = dying[COLS*r+c] ^ (r == 0 ? firing[COLS*r+c] : live(r-1,c,0)) ^
+               (r == ROWS-1 ? firing[COLS*r+c] : live(r+1,c,0)) ^ (c == 0 ? firing[COLS*r+c] : live(r,c-1,0)) ^
+               (c == COLS-1 ? firing[COLS*r+c] : live(r,c+1,0));
+          3: expected_firing[COLS*r+c] = (live(r-1,c,bounded) ^ live(r+1,c,bounded)) |
                (live(r,c+1,bounded) ^ live(r,c-1,bounded));
         endcase
-        expected_dying[N*r+c] = (rule == 0 || rule == 2) && firing[N*r+c];
+        expected_dying[COLS*r+c] = (rule == 0 || rule == 2) && firing[COLS*r+c];
       end
     @(posedge dut.next_iter_busy);
     @(negedge dut.next_iter_busy);
