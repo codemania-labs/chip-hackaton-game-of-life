@@ -22,7 +22,7 @@ module vga #(
     output logic                        next_iter_allowed
 );
 
-  logic       hsync, vsync, display_on, in_grid;
+  logic       hsync, vsync, display_on, in_grid, in_grid_q;
   logic [1:0] R, G, B;
   logic [9:0] pix_x, pix_y;
 
@@ -53,11 +53,17 @@ module vga #(
       .in_grid    (in_grid)
   );
 
-  
+  // The board is in a synchronous SRAM: cell_memory arrives one clock cycle after col_idx/row_idx,
+  // so in_grid is delayed by one cycle to stay aligned with it (the picture moves 1 px right).
+  always_ff @(posedge clk or negedge reset_n) begin
+    if (!reset_n) in_grid_q <= 1'b0;
+    else in_grid_q <= in_grid;
+  end
+
   vga_get_pixel_color um_vga_get_pixel_color (
       .clk         (clk),
       .reset_n     (reset_n),
-      .display_on  (in_grid),  // black outside the grid
+      .display_on  (in_grid_q),  // black outside the grid
       .cell_memory (cell_memory),
       .R           (R),
       .G           (G),
