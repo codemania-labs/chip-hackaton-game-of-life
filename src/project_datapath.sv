@@ -82,7 +82,8 @@ module project_datapath #(
   // meanwhile. Its static bounded_board output isn't used: the board mode comes from the
   // bounded/torus button.
   game_of_life_ctrl #(
-      .N_CELLS(row_count * col_count)
+      .ROWS(row_count),
+      .COLS(col_count)
   ) u_seed (
       .clk(clk),
       .reset_n(reset_n),

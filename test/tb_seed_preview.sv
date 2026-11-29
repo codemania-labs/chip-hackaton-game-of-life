@@ -1,7 +1,9 @@
 `timescale 1ns/1ps
 module tb_seed_preview;
-  // Board size and VGA layout: N x N square cells of CELL px, centred with bars of GX px left/right
-  localparam int N = 15, NN = N * N, CELL = 32, GX = (640 - N * CELL) / 2;
+  // Board size and VGA layout: N x N square cells of CELL px, centred (GX px bars left and right,
+  // GY px top and bottom). The SRAM holds each row in W 16-bit words, q1 from word 128 on.
+  localparam int N = 42, NN = N * N, CELL = 480 / N, GX = (640 - N * CELL) / 2,
+                 GY = (480 - N * CELL) / 2, W = (N + 15) / 16;
   logic clk = 0, rst_n = 0;
   logic [7:0] ui_in = 8'h00;
   wire [7:0] uo_out;
@@ -15,11 +17,14 @@ module tb_seed_preview;
     .uo_out(uo_out), .uio_out(), .uio_oe()
   );
   always #5 clk = ~clk;
-  // The board is in the SRAM (behavioural model): word row = q0 of that row, word 32 + row = q1
+  // The board is in the SRAM (behavioural model): bit c % 16 of word r * W + c / 16 is q0 of cell
+  // (r, c), the same bit of word 128 + r * W + c / 16 is its q1
   for (genvar r=0; r<N; r++)
     for (genvar c=0; c<N; c++) begin
-      assign firing[N*r+c] = dut.u_project_datapath.u_sram_board.u_sram.i_SRAM_1P_behavioral.memory[r][c];
-      assign dying[N*r+c] = dut.u_project_datapath.u_sram_board.u_sram.i_SRAM_1P_behavioral.memory[32+r][c];
+      assign firing[N*r+c] =
+        dut.u_project_datapath.u_sram_board.u_sram.i_SRAM_1P_behavioral_bm_bist.memory[r*W + c/16][c%16];
+      assign dying[N*r+c] =
+        dut.u_project_datapath.u_sram_board.u_sram.i_SRAM_1P_behavioral_bm_bist.memory[128 + r*W + c/16][c%16];
     end
 
   wire [9:0] x = dut.u_project_datapath.u_vga.pix_x;
@@ -32,9 +37,9 @@ module tb_seed_preview;
     if (dut.u_project_datapath.fill_en) board_valid <= 0;
     else if (dut.u_project_datapath.load_init) board_valid <= 1;
   end
-  always @(negedge clk) if (rst_n && y < 480 && y % CELL == 0) begin
+  always @(negedge clk) if (rst_n && y >= GY && y < GY + N * CELL && (y - GY) % CELL == 0) begin
     if (board_valid && x >= GX && x < GX + N * CELL && (x - GX) % CELL == 2) begin
-      if ({uo_out[6:4],uo_out[2:0]} !== {6{firing[N*(y/CELL)+(x-GX)/CELL]}})
+      if ({uo_out[6:4],uo_out[2:0]} !== {6{firing[N*((y-GY)/CELL)+(x-GX)/CELL]}})
         $fatal(1, "VGA pixel mismatch at %d,%d", x, y);
       checked_pixels = checked_pixels + 1;
     end
@@ -68,6 +73,21 @@ module tb_seed_preview;
       press(3);
       await_load(n);
     end
+  endtask
+
+  // A logo board: the 15 x 15 EPFL bitmap of game_of_life_ctrl, upright (bitmap row 0 at the top,
+  // the MSB of each row on the left), scaled by S and centred, nobody dying
+  localparam int S = N / 15, L0 = (N - 15 * S) / 2;
+  task check_logo;
+    logic expected;
+    for (int r=0; r<N; r++)
+      for (int c=0; c<N; c++) begin
+        expected = (r >= L0 && r < L0 + 15*S && c >= L0 && c < L0 + 15*S) ?
+          dut.u_project_datapath.u_seed.EPFL_LOGO[224 - ((r-L0)/S*15 + (c-L0)/S)] : 1'b0;
+        if (firing[N*r+c] !== expected || dying[N*r+c] !== 1'b0)
+          $fatal(1, "EPFL logo wrong at cell %0d,%0d", r, c);
+      end
+    if (dut.running) $fatal(1, "game running on the logo");
   endtask
 
   // A freshly loaded board: random (not empty, not full, no X) and nobody dying yet.
@@ -167,7 +187,17 @@ module tb_seed_preview;
     press(7);
     check_iteration(3,1);
     if (checked_pixels < NN || checked_bar_pixels < 100) $fatal(1, "insufficient VGA samples");
-    $display("PASS: random board on power-on and reset, Start/Stop, VGA and all four rules");
+
+    // Reset until the EPFL logo comes up (25% of the boards), then check it
+    press(0);
+    for (int tries = 0; tries < 16 && !dut.u_project_datapath.u_seed.mode_reg; tries++) begin
+      n_loads = loads + 1;
+      press(3);
+      await_load(n_loads);
+    end
+    if (!dut.u_project_datapath.u_seed.mode_reg) $fatal(1, "no EPFL logo in 16 resets");
+    check_logo();
+    $display("PASS: random board on power-on and reset, Start/Stop, VGA, all four rules, EPFL logo");
     $finish;
   end
 
