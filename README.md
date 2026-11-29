@@ -29,7 +29,11 @@ Select a rule using `{ui_in[4], ui_in[6]}`: `00` Brian, `01` ripple, `10` wave, 
 
 ![Animated reference-model preview of Brian's Brain and organic ripple](docs/automata-preview.gif)
 
-*Illustrative animation generated from the repository's Python reference model, using the same starting pattern for both rules. Open Playground above to run the actual design.*
+*Illustrative animation generated from the repository's Python reference model, using the same starting pattern for both rules.*
+
+![Animated software-model preview of reflecting wave and cross XOR](docs/wave-cross-preview.gif)
+
+*Illustrative animation based on the RTL rules, using the same initial grid for both modes. The wave reflects at the edges; cross XOR wraps around. Open Playground above to run the actual design.*
 
 ## EPFL bitmap
 
