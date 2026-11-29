@@ -39,8 +39,8 @@ PROJECT_SOURCES := \
 # Behavioural model of the IHP SRAM macro (test/sram_model, from the IHP Open PDK). It stands in
 # for src/sram_bb.v (the blackbox used for synthesis) in RTL and gate level simulation.
 SRAM_MODEL := \
-	$(PWD)/sram_model/RM_IHPSG13_1P_core_behavioral.v \
-	$(PWD)/sram_model/RM_IHPSG13_1P_64x16_c2.v
+	$(PWD)/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v \
+	$(PWD)/sram_model/RM_IHPSG13_1P_256x16_c2_bm_bist.v
 COMPILE_ARGS    += -DFUNCTIONAL
 
 ifneq ($(GATES),yes)

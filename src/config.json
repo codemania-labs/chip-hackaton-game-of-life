@@ -31,25 +31,25 @@
   "//": "https://tinytapeout.com/faq/#how-can-i-map-an-additional-external-clock-to-one-of-the-gpios",
   "CLOCK_PORT": "clk",
 
-  "//": "======== IHP SRAM macro RM_IHPSG13_1P_64x16_c2 (the board, see sram_board.sv) ========",
+  "//": "======== IHP SRAM macro RM_IHPSG13_1P_256x16_c2_bm_bist (the board, see sram_board.sv) ========",
   "//": "Macro views copied from the IHP Open PDK (libs.ref/sg13g2_sram, Apache-2.0) into macro/.",
   "//": "The SRAM sits in the bottom left corner of the core, flipped (FS) so that its pins (on its",
   "//": "bottom edge) face up towards the logic. It touches the left core edge: a narrow strip of cell",
   "//": "rows left of it would have no power stripe (PDN-0179).",
   "MACROS": {
-    "RM_IHPSG13_1P_64x16_c2": {
+    "RM_IHPSG13_1P_256x16_c2_bm_bist": {
       "instances": {
         "u_project_datapath.u_sram_board.u_sram": { "location": [2.88, 3.78], "orientation": "FS" }
       },
-      "gds": ["dir::../macro/RM_IHPSG13_1P_64x16_c2/RM_IHPSG13_1P_64x16_c2.gds"],
-      "lef": ["dir::../macro/RM_IHPSG13_1P_64x16_c2/RM_IHPSG13_1P_64x16_c2.lef"],
+      "gds": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist.gds"],
+      "lef": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist.lef"],
       "lib": {
-        "nom_*": ["dir::../macro/RM_IHPSG13_1P_64x16_c2/RM_IHPSG13_1P_64x16_c2_typ_1p20V_25C.lib"],
-        "min_*": ["dir::../macro/RM_IHPSG13_1P_64x16_c2/RM_IHPSG13_1P_64x16_c2_fast_1p32V_m55C.lib"],
-        "max_*": ["dir::../macro/RM_IHPSG13_1P_64x16_c2/RM_IHPSG13_1P_64x16_c2_slow_1p08V_125C.lib"],
-        "*": ["dir::../macro/RM_IHPSG13_1P_64x16_c2/RM_IHPSG13_1P_64x16_c2_typ_1p20V_25C.lib"]
+        "nom_*": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist_typ_1p20V_25C.lib"],
+        "min_*": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist_fast_1p32V_m55C.lib"],
+        "max_*": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist_slow_1p08V_125C.lib"],
+        "*": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist_typ_1p20V_25C.lib"]
       },
-      "spice": ["dir::../macro/RM_IHPSG13_1P_64x16_c2/RM_IHPSG13_1P_64x16_c2.cdl"]
+      "spice": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist.cdl"]
     }
   },
 

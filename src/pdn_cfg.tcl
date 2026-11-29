@@ -1,4 +1,4 @@
-# PDN configuration with the IHP SRAM macro (RM_IHPSG13_1P_64x16_c2, the board).
+# PDN configuration with the IHP SRAM macro (RM_IHPSG13_1P_256x16_c2_bm_bist, the board).
 #
 # The SRAM's power pins (VDD!, VDDARRAY!, VSS!) are vertical Metal4 columns, while the core PDN
 # of the tile is vertical TopMetal1 stripes only (FP_PDN_MULTILAYER = 0), so pdngen's default
