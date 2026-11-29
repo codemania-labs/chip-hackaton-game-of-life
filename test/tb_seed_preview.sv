@@ -8,23 +8,32 @@ module tb_seed_preview;
   wire [NN-1:0] firing, dying;
   logic [NN-1:0] first, paused_at, before_reset;
   integer checked_pixels = 0, checked_bar_pixels = 0;
+  integer n_loads;
 
   tt_um_kul_conway #(.TESTING(1'b1)) dut (
     .clk(clk), .rst_n(rst_n), .ena(1'b1), .ui_in(ui_in), .uio_in(8'b0),
     .uo_out(uo_out), .uio_out(), .uio_oe()
   );
   always #5 clk = ~clk;
+  // The board is in the SRAM (behavioural model): word row = q0 of that row, word 32 + row = q1
   for (genvar r=0; r<N; r++)
     for (genvar c=0; c<N; c++) begin
-      assign firing[N*r+c] = dut.u_project_datapath.u_register_board.board0[r][c];
-      assign dying[N*r+c] = dut.u_project_datapath.u_register_board.board0_q1[r][c];
+      assign firing[N*r+c] = dut.u_project_datapath.u_sram_board.u_sram.i_SRAM_1P_behavioral.memory[r][c];
+      assign dying[N*r+c] = dut.u_project_datapath.u_sram_board.u_sram.i_SRAM_1P_behavioral.memory[32+r][c];
     end
 
   wire [9:0] x = dut.u_project_datapath.u_vga.pix_x;
   wire [9:0] y = dut.u_project_datapath.u_vga.pix_y;
-  // uo_out is registered: at pixel x it shows pixel x-1, so sample one pixel into each cell
+  // The SRAM read and the registered uo_out each add a clock cycle: at pixel x, uo_out shows pixel
+  // x-2, so sample two pixels into each cell. The grid is only checked once a start pattern has been
+  // written completely (the SRAM starts out unknown, and while it is filled the VGA misses reads).
+  logic board_valid = 0;
+  always @(posedge clk) begin
+    if (dut.u_project_datapath.fill_en) board_valid <= 0;
+    else if (dut.u_project_datapath.load_init) board_valid <= 1;
+  end
   always @(negedge clk) if (rst_n && y < 480 && y % CELL == 0) begin
-    if (x >= GX && x < GX + N * CELL && (x - GX) % CELL == 1) begin
+    if (board_valid && x >= GX && x < GX + N * CELL && (x - GX) % CELL == 2) begin
       if ({uo_out[6:4],uo_out[2:0]} !== {6{firing[N*(y/CELL)+(x-GX)/CELL]}})
         $fatal(1, "VGA pixel mismatch at %d,%d", x, y);
       checked_pixels = checked_pixels + 1;
@@ -35,7 +44,7 @@ module tb_seed_preview;
     end
   end
 
-  // Count the boards game_of_life_ctrl loads (it first shifts NN random bits into board1)
+  // Count the start patterns game_of_life_ctrl loads (it first sends NN random bits, row by row)
   integer loads = 0;
   always @(posedge clk) if (dut.u_project_datapath.load_init) loads = loads + 1;
   task await_load(input integer n);
@@ -48,6 +57,17 @@ module tb_seed_preview;
     repeat (32) @(negedge clk);
     ui_in[pin] = 0;
     repeat (32) @(negedge clk);
+  endtask
+
+  // game_of_life_ctrl loads the EPFL logo instead of a random board 25% of the time, and the game
+  // stays frozen on the logo, so press reset again until a random board comes up.
+  task skip_logo;
+    integer n;
+    while (dut.u_project_datapath.u_seed.mode_reg) begin
+      n = loads + 1;
+      press(3);
+      await_load(n);
+    end
   endtask
 
   // A freshly loaded board: random (not empty, not full, no X) and nobody dying yet.
@@ -93,7 +113,8 @@ module tb_seed_preview;
   initial begin
     repeat (4) @(negedge clk);
     rst_n = 1;
-    await_load(1);  // game_of_life_ctrl fills board1 with NN random bits, then loads the board
+    await_load(1);  // game_of_life_ctrl writes NN random bits into the SRAM, then loads the board
+    skip_logo();
     check_seed("power-on");
     first = firing;
     repeat (420000) @(negedge clk);
@@ -119,8 +140,10 @@ module tb_seed_preview;
     check_iteration(1,0);
 
     before_reset = firing;
+    n_loads = loads + 1;
     press(3);
-    await_load(2);
+    await_load(n_loads);
+    skip_logo();
     check_seed("the reset button");
     if (firing === before_reset || firing === first) $fatal(1, "reset did not load a new board");
     paused_at = firing;
