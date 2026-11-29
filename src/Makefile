@@ -1,14 +1,5 @@
 IVERILOG = iverilog
 FLAGS    = -g2012
-SRCS = project.sv \
-       logica/L_controller.sv logica/L_datapath.sv \
-       logica/L_decider.sv logica/L_rowcol_counter.sv \
-	   logica/L_main.sv register_board/register_board.sv
-
-simulate_project:
-	$(IVERILOG) $(FLAGS) -o sim.out $(SRCS) tb_project.sv
-	./sim.out
-
 .PHONY: simulate_sim_speed
 simulate_sim_speed:
 	$(IVERILOG) $(FLAGS) -o sim.out sim_speed.sv tb_sim_speed.sv
@@ -26,4 +17,4 @@ simulate_project_controller:
 
 .PHONY: clean
 clean:
-	rm -f sim.out tb_project.vcd tb_sim_speed.vcd tb_next_iter_countdown.vcd tb_project_controller.vcd
+	rm -f sim.out tb_sim_speed.vcd tb_next_iter_countdown.vcd tb_project_controller.vcd

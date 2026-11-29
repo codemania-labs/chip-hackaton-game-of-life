@@ -21,9 +21,6 @@ every reset gives a different board. The board after power-on is always the same
 Compared with a 225-bit LFSR that jumps 225 steps at once, this saves about 17,000 um2 on IHP.
 */
 
-`timescale 1ns / 1ps
-`default_nettype none
-
 module game_of_life_ctrl #(
     parameter int ROWS          = 42,    // board size
     parameter int COLS          = 42

@@ -13,12 +13,6 @@ module project_controller (
     input logic L_idle,
     input logic manual_reset,
 
-    /* Nog niet geÃ¯mplementeerd
-    input logic resume,
-    input logic pause,
-    input logic reset,
-    */
-
     input logic start_rise,
     input logic stop_rise,
 
