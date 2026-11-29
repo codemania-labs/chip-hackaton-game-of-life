@@ -1,6 +1,6 @@
 ## Description
 
-This Tiny Tapeout design implements four selectable cellular automata: Brian's Brain, organic ripple, a reflecting wave and cross XOR, on a 15 × 15 grid. The grid is displayed over 640 × 480 VGA using 32 × 32 pixel cells, centered between black side bars. A 31-bit linear-feedback shift register (LFSR) seeds the board with pseudo-random states at power-on and after a reset. The power-on seed is deterministic; the reset pattern depends on when reset is pressed.
+This Tiny Tapeout design implements four selectable cellular automata: Brian's Brain, organic ripple, a reflecting wave and cross XOR, on a 42 × 42 grid. The grid is displayed over 640 × 480 VGA using 11 × 11 pixel cells, centered between black bars. A 31-bit linear-feedback shift register (LFSR) seeds the board with pseudo-random states at power-on. A reset loads a random pattern or the EPFL bitmap.
 
 ## Try it in VGA Playground
 
@@ -32,7 +32,7 @@ In toroidal mode, opposite edges wrap around. In bounded mode, neighbors beyond 
 | `ui_in[0]` | Stop / pause |
 | `ui_in[1]` | Increase simulation speed |
 | `ui_in[2]` | Decrease simulation speed |
-| `ui_in[3]` | Reset and load a new pseudo-random board |
+| `ui_in[3]` | Reset and load a random board or EPFL bitmap |
 | `ui_in[4]` | Rule select bit 1 |
 | `ui_in[5]` | Start / resume |
 | `ui_in[6]` | Rule select bit 0 |
@@ -44,7 +44,7 @@ The `uio` pins are unused. VGA outputs use the standard Tiny Tapeout mapping: `u
 
 `project_controller` coordinates start, stop, reset and generation timing. `Input` synchronizes and debounces the buttons; `sim_speed` and `next_iter_countdown` set the update rate. Stop during a generation lets it finish before pausing.
 
-`game_of_life_ctrl` serially shifts 225 pseudo-random bits into the grid's shift register, then loads them into the display board. `register_board` holds the display board and the previous-generation shift register. `L_main` copies 225 cells and calculates their next states in two 225-cycle passes; `L_decider` selects the rule. Generation updates are scheduled during VGA vertical blanking.
+`game_of_life_ctrl` sends the initial pattern to `sram_board`, which stores the two cell state planes in an IHP SRAM. The SRAM board computes each generation row by row using `L_decider`. Generation updates are scheduled during VGA vertical blanking.
 
 The VGA modules generate the synchronization signals, map pixels to cells and display firing cells in white and other cells in black. The design runs at 25.175 MHz; available simulation rates range from 0.25 to 20 generations per second, with a default of 4. Playground can run slower than real time; leave Start (`ui_in[5]`) high until it is sampled, then return it low.
 

@@ -13,8 +13,7 @@ V_TOTAL = 525
 @cocotb.test()
 async def basic_cells(dut):
     """Basic checks for vga_get_cell_idx at a few positions, including
-    blanking-region positions that must be clamped to (0, 0), and now
-    also verifying pixel_col_offset / pixel_row_offset."""
+    blanking-region positions that must be clamped to (0, 0)."""
 
     num_cols = getattr(dut, "NUM_COLS", None)
     num_rows = getattr(dut, "NUM_ROWS", None)
@@ -35,8 +34,6 @@ async def basic_cells(dut):
 
         col = dut.col_idx.value.to_unsigned()
         row = dut.row_idx.value.to_unsigned()
-        col_off = dut.pixel_col_offset.value.to_unsigned()
-        row_off = dut.pixel_row_offset.value.to_unsigned()
         in_grid = int(dut.in_grid.value)
 
         exp_in_grid = int(
@@ -48,13 +45,9 @@ async def basic_cells(dut):
         if exp_in_grid:
             exp_col = (h - grid_x) // cell_width
             exp_row = (v - grid_y) // cell_height
-            exp_col_off = (h - grid_x) % cell_width
-            exp_row_off = (v - grid_y) % cell_height
         else:
             exp_col = 0
             exp_row = 0
-            exp_col_off = 0
-            exp_row_off = 0
 
         assert col == exp_col, f"{name}: col_idx={col}, expected {exp_col}"
         assert row == exp_row, f"{name}: row_idx={row}, expected {exp_row}"
@@ -64,14 +57,6 @@ async def basic_cells(dut):
         assert (
             row < num_rows
         ), f"{name}: row_idx={row} out of range (num_rows={num_rows})"
-        assert (
-            col_off == exp_col_off
-        ), f"{name}: pixel_col_offset={col_off}, expected {exp_col_off}"
-        assert (
-            row_off == exp_row_off
-        ), f"{name}: pixel_row_offset={row_off}, expected {exp_row_off}"
-        assert col_off < cell_width, f"{name}: pixel_col_offset={col_off} out of range"
-        assert row_off < cell_height, f"{name}: pixel_row_offset={row_off} out of range"
 
     gx, gy = grid_x, grid_y
     cocotb.log.info("screen top-left (in the bar when the grid is narrower than the screen)")

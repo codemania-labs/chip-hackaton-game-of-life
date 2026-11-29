@@ -79,8 +79,7 @@ module project_datapath #(
   // game_of_life_ctrl sends row_count * col_count random (or EPFL logo) bits, one per clock cycle
   // (fill_en / fill_bit), which sram_board writes into the board row by row. Its `running` output
   // is the game's running state, held low while a board is being made, so no generation starts
-  // meanwhile. Its static bounded_board output isn't used: the board mode comes from the
-  // bounded/torus button.
+  // meanwhile. The board mode comes from the bounded/torus button.
   game_of_life_ctrl #(
       .ROWS(row_count),
       .COLS(col_count)
@@ -92,8 +91,7 @@ module project_datapath #(
       .fill_en(fill_en),
       .fill_bit(fill_bit),
       .load_init(load_init),
-      .running(seed_running),
-      .bounded_board()
+      .running(seed_running)
   );
 
   assign next_iter = seed_running && !manual_reset && next_iter_allowed && countdown_done;

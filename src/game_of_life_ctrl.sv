@@ -25,7 +25,6 @@ Compared with a 225-bit LFSR that jumps 225 steps at once, this saves about 17,0
 `default_nettype none
 
 module game_of_life_ctrl #(
-    parameter bit BOUNDED_BOARD = 1'b0,  // 0 = wrap-around, 1 = dead borders
     parameter int ROWS          = 42,    // board size
     parameter int COLS          = 42
 ) (
@@ -38,8 +37,7 @@ module game_of_life_ctrl #(
     output logic fill_en,        // fill_bit is the next cell of the board
     output logic fill_bit,       // random or EPFL logo bit
     output logic load_init,      // 1-cycle strobe: the board is complete
-    output logic running,        // 1 = game evolves, 0 = frozen (stop, filling, or logo mode)
-    output logic bounded_board   // Static board boundary mode
+    output logic running         // 1 = game evolves, 0 = frozen (stop, filling, or logo mode)
 );
 
     localparam int N_CELLS    = ROWS * COLS;
@@ -89,7 +87,6 @@ module game_of_life_ctrl #(
 
     state_t state;
 
-    assign bounded_board = BOUNDED_BOARD;
 
     // Free-running 31-bit Fibonacci LFSR (x^31 + x^28 + 1)
     always_ff @(posedge clk or negedge reset_n) begin

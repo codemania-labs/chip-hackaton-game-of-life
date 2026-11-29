@@ -4,8 +4,7 @@ Calculates the cell index position (col_idx and row_idx) based on pixel position
 Parameters: number of columns and number of rows of the grid
 
 Cells are always square: CELL_SIZE is the largest size at which the whole grid fits on the 640x480
-screen, and the grid is centred, with black bars where it doesn't fill the screen (for 15x15:
-32x32 px cells, a 480x480 grid and 80 px bars left and right). in_grid is low outside the grid, so
+screen, and the grid is centred, with black bars where it doesn't fill the screen. in_grid is low outside the grid, so
 those pixels are drawn black and col_idx/row_idx never go out of range.
 
 Created by Mathias Van Nuland
@@ -30,8 +29,6 @@ module vga_get_cell_idx #(
 
     output logic [$clog2(NUM_COLS)-1:0] col_idx,
     output logic [$clog2(NUM_ROWS)-1:0] row_idx,
-    output logic [$clog2(CELL_SIZE)-1:0] pixel_col_offset,
-    output logic [$clog2(CELL_SIZE)-1:0] pixel_row_offset,
     output logic in_grid  // pixel is on the grid (not blanking, not a side/top bar)
 );
 
@@ -51,13 +48,9 @@ module vga_get_cell_idx #(
     if (in_grid) begin
       col_idx = $bits(col_idx)'(32'(grid_x) / CELL_SIZE);
       row_idx = $bits(row_idx)'(32'(grid_y) / CELL_SIZE);
-      pixel_col_offset = $bits(pixel_col_offset)'(32'(grid_x) % CELL_SIZE);
-      pixel_row_offset = $bits(pixel_row_offset)'(32'(grid_y) % CELL_SIZE);
     end else begin
       col_idx = 0;
       row_idx = 0;
-      pixel_col_offset = 0;
-      pixel_row_offset = 0;
     end
   end
 

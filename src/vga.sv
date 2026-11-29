@@ -48,8 +48,6 @@ module vga #(
       .display_on (display_on),
       .col_idx    (col_idx),
       .row_idx    (row_idx),
-      .pixel_col_offset (),
-      .pixel_row_offset (),
       .in_grid    (in_grid)
   );
 

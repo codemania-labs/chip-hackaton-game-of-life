@@ -15,11 +15,11 @@
 
 ## Overview
 
-This Tiny Tapeout project implements four selectable cellular automata in SystemVerilog: Brian's Brain, organic ripple, a reflecting wave and cross XOR. A 15 × 15 grid evolves in hardware and is rendered as a 640 × 480 VGA signal. The board is seeded with pseudo-random cells at power-on; a soft reset selects a new random board or the EPFL bitmap.
+This Tiny Tapeout project implements four selectable cellular automata in SystemVerilog: Brian's Brain, organic ripple, a reflecting wave and cross XOR. A 42 × 42 grid evolves in hardware and is rendered as a 640 × 480 VGA signal. The board is seeded with pseudo-random cells at power-on; a soft reset selects a new random board or the EPFL bitmap.
 
 | Grid | Display | Clock | Simulation speed |
 |:---:|:---:|:---:|:---:|
-| 15 × 15 cells | 640 × 480 VGA | 25.175 MHz | 0.25–20 generations/s |
+| 42 × 42 cells | 640 × 480 VGA | 25.175 MHz | 0.25–20 generations/s |
 
 ## Try it online
 
@@ -37,7 +37,7 @@ Select a rule using `{ui_in[4], ui_in[6]}`: `00` Brian, `01` ripple, `10` wave, 
 
 ## EPFL bitmap
 
-On a soft reset, the design may select a static EPFL bitmap instead of a random starting board. Reset again to select a new starting mode. The image below shows the bitmap in its intended upright orientation; the current VGA implementation can display it rotated because of its bit-loading order.
+On a soft reset, the design may select a static EPFL bitmap instead of a random starting board. Reset again to select a new starting mode. The bitmap is displayed upright, scaled and centered on the grid.
 
 <p align="center"><img src="docs/epfl-bitmap.svg" alt="Upright EPFL bitmap on a 15 by 15 cell grid" width="480"></p>
 
@@ -94,7 +94,7 @@ Buttons are debounced. The initial simulation speed is 4 generations/s (in simul
 Buttons ──► Input conditioning ──► Controller
                                       │
                                       ▼
-                              Calculation engine ◄──► Grid registers
+                              Calculation engine ◄──► SRAM grid
                                       │                      │
                                       └──────────────────────┤
                                                              ▼
@@ -102,8 +102,8 @@ Buttons ──► Input conditioning ──► Controller
 ```
 
 - **Controller:** coordinates simulation state and timing.
-- **Grid registers:** hold the current board and a copy of the previous generation.
-- **Calculation engine:** copies and updates all 225 cells in two 225-cycle passes during vertical blanking.
+- **SRAM grid:** holds the two state bits for each cell.
+- **Calculation engine:** updates the grid a row at a time during vertical blanking.
 - **VGA:** turns the board state into pixels and synchronization signals.
 
 See the [architecture diagrams](docs/) and [source files](src/) for the implementation. See the [project documentation](docs/info.md) for the current pinout.

@@ -1,6 +1,6 @@
 """
 Python reference model of the chip's cellular automaton, used to check the Verilog from outside
-(test/verify_PNGs.py for the VGA frames, src/logica/test_L_main.py for the logic + register board).
+(src/logica/test_L_main.py for the legacy logic and register board).
 
 Cell states:  READY = 0, FIRING = 1, DYING = 2   (in hardware: {q1, q0} = 00, 01, 10)
 

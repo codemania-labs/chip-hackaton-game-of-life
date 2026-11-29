@@ -11,7 +11,7 @@ Neighbour bits: 0=N 1=NE 2=E 3=SE 4=S 5=SW 6=W 7=NW
 
 module tb_L_decider ();
 
-    logic clk, reset_n, cel, cel_q1, row_0, row_max, col_0, col_max;
+    logic cel, cel_q1, row_0, row_max, col_0, col_max;
     logic [1:0] rule_sel;
     logic [7:0] neighbours;
     mode_pkg::mode_e d_mode;
@@ -21,8 +21,6 @@ module tb_L_decider ();
     int checked = 0;
 
     L_decider dut (
-        .clk(clk),
-        .reset_n(reset_n),
         .cel(cel),
         .cel_q1(cel_q1),
         .neighbours(neighbours),
@@ -98,8 +96,6 @@ module tb_L_decider ();
     endtask
 
     initial begin
-        clk = 0;
-        reset_n = 1;
         run(1'b0, 4'b0000);
         for (int e = 0; e < 16; e++) run(1'b1, e[3:0]);
 

@@ -52,8 +52,6 @@ module L_datapath #(
     );
 
     L_decider u_L_decider (
-        .clk(clk),
-        .reset_n(reset_n),
         .cel(old_cel),
         .cel_q1(old_q1),
         .neighbours(neighbours),

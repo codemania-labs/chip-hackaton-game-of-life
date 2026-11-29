@@ -154,8 +154,6 @@ module sram_board #(
   assign neighbours = {prev[C-1], cur[C-1], nxt[C-1], nxt[0], nxt[1], cur[1], prev[1], prev[0]};
 
   L_decider u_L_decider (
-      .clk(clk),
-      .reset_n(reset_n),
       .cel(cur[0]),
       .cel_q1(cur1[0]),
       .neighbours(neighbours),

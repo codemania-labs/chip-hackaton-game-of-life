@@ -18,13 +18,11 @@ The rule logic itself is gate-level Verilog generated from the xschem NAND schem
   brain_rc             (brain_logic.v):  out = ready & exactly-2-of-8-neighbours-firing
   logic_organic_ripple (ripple_logic.v): D   = (Q ^ N) & (W | ~SE)
 
-Neighbour bit order (must match register_board.sv, positions matter for the ripple rule):
+Neighbour bit order (must match sram_board.sv, positions matter for the ripple rule):
   0=N, 1=NE, 2=E, 3=SE, 4=S, 5=SW, 6=W, 7=NW   (N = row - 1, W = col - 1)
 */
 
 module L_decider (
-    input logic clk,
-    input logic reset_n,
     input logic cel,     // q0 of the current cell
     input logic cel_q1,  // q1 of the current cell
     input logic [7:0] neighbours,  // q0 of the 8 neighbours
