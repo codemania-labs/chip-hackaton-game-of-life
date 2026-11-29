@@ -39,46 +39,29 @@ On a soft reset, the design may select a static EPFL bitmap instead of a random 
 
 ## Cellular automata
 
-Select the rule with `{ui_in[4], ui_in[6]}`. Each diagram shows the cells read when updating `Q`. `N`, `S`, `E`, `W` and `SE` are positions relative to `Q`; `P` is the previous value stored for `Q`. White pixels represent firing / active cells.
+Select the rule with `{ui_in[4], ui_in[6]}`. Each diagram works through an example for one cell `Q`. A value of `1` is active; `0` is inactive. Green squares are active, blue squares are inactive inputs, and dark squares are not used by the rule. `N`, `S`, `E`, `W` and `SE` identify neighboring positions; `P` is the previous value of `Q`.
 
 ### `00` · Brian's Brain
 
-```text
-NW  N  NE        READY -- exactly 2 firing neighbors --> FIRING
- W  Q   E        FIRING -------------------------------> DYING
-SW  S  SE        DYING --------------------------------> READY
-```
+![Brian's Brain: two firing neighbors make a ready cell fire](docs/rules/brian.svg)
 
 All eight neighbors contribute to the count. A ready cell with any other count stays ready. The second state bit tracks the dying state.
 
 ### `01` · Organic ripple
 
-```text
-    N                 Q ── XOR ──┐
-W   Q       →         N ─────────┘ AND ── next Q
-      SE              W ── OR ───┐
-                      SE ─ NOT ──┘
-```
+![Organic ripple: the current, north, west and south-east cells determine the next value](docs/rules/ripple.svg)
 
 `next Q = (Q XOR N) AND (W OR NOT SE)`. The second state bit is cleared.
 
 ### `10` · Reflecting wave
 
-```text
-    N                previous Q ──┐
-W   Q   E      →     N, S, E, W ── XOR ── next Q
-    S                current Q ─────────── next P
-```
+![Reflecting wave: the previous state and four cardinal neighbors are XORed](docs/rules/wave.svg)
 
 `next Q = P XOR N XOR S XOR E XOR W`, and `next P = Q`. At every board edge, a missing neighbor is replaced with `Q`: this rule reflects at the walls regardless of the edge-mode switch.
 
 ### `11` · Cross XOR
 
-```text
-    N               N ─ XOR ─ S ──┐
-W   Q   E      →                   OR ── next Q
-    S               E ─ XOR ─ W ──┘
-```
+![Cross XOR: the north-south and east-west differences are combined](docs/rules/cross.svg)
 
 `next Q = (N XOR S) OR (E XOR W)`. The second state bit is cleared.
 
