@@ -36,17 +36,14 @@ PROJECT_SOURCES := \
 	$(SRC_DIR)/Input.sv \
 	$(SRC_DIR)/project.sv
 
-# Behavioural model of the IHP SRAM macro (test/sram_model, from the IHP Open PDK). It stands in
-# for src/sram_bb.v (the blackbox used for synthesis) in RTL and gate level simulation.
-SRAM_MODEL := \
-	$(PWD)/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v \
-	$(PWD)/sram_model/RM_IHPSG13_1P_256x16_c2_bm_bist.v
-COMPILE_ARGS    += -DFUNCTIONAL
+# Foundry model used both in RTL and gate-level simulation.
+SRAM_MODEL := $(PWD)/sram_model/gf180mcu_fd_ip_sram__sram256x8m8wm1.v
 
 ifneq ($(GATES),yes)
 
 # RTL simulation:
 SIM_BUILD        = sim_build/rtl
+COMPILE_ARGS    += -DSIM
 VERILOG_SOURCES += $(PROJECT_SOURCES) $(SRAM_MODEL)
 
 else
@@ -55,14 +52,12 @@ else
 SIM_BUILD        = sim_build/gl
 COMPILE_ARGS    += -DGL_TEST
 COMPILE_ARGS    += -DSIM
-# Cell models for the IHP PDK in $(PDK) (same as TinyTapeout/ttihp-verilog-template)
-PDK             ?= ihp-sg13g2
-PDK_CELL_PREFIX  = $(patsubst ihp-%,%,$(PDK))
-PDK_LIBS_REF     = $(PDK_ROOT)/$(PDK)/libs.ref
-VERILOG_SOURCES += $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_io/verilog/$(PDK_CELL_PREFIX)_io.v
-# Newer PDK versions ship the UDP (user-defined primitive) models in a separate file
-VERILOG_SOURCES += $(wildcard $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL_PREFIX)_udp.v)
-VERILOG_SOURCES += $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL_PREFIX)_stdcell.v
+COMPILE_ARGS    += -DFUNCTIONAL -DUSE_POWER_PINS -DUNIT_DELAY=\#1
+PDK             ?= gf180mcuD
+PDK_CELL_LIB    ?= gf180mcu_fd_sc_mcu7t5v0
+PDK_MODELS       = $(PDK_ROOT)/$(PDK)/libs.ref/$(PDK_CELL_LIB)/verilog
+VERILOG_SOURCES += $(PDK_MODELS)/primitives.v
+VERILOG_SOURCES += $(PDK_MODELS)/$(PDK_CELL_LIB).v
 
 VERILOG_SOURCES += $(SRAM_MODEL)
 
@@ -84,7 +79,7 @@ include $(shell cocotb-config --makefiles)/Makefile.sim
 .PHONY: verify_preview
 verify_preview:
 	mkdir -p $(SIM_BUILD)
-	iverilog -g2012 -DFUNCTIONAL -s tb_seed_preview -o $(SIM_BUILD)/tb_seed_preview.vvp $(PROJECT_SOURCES) $(SRAM_MODEL) tb_seed_preview.sv
+	iverilog -g2012 -DSIM -s tb_seed_preview -o $(SIM_BUILD)/tb_seed_preview.vvp $(PROJECT_SOURCES) $(SRAM_MODEL) tb_seed_preview.sv
 	vvp $(SIM_BUILD)/tb_seed_preview.vvp
 
 # Extend cocotb's clean target to also remove build artifacts

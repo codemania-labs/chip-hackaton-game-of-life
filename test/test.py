@@ -1,6 +1,6 @@
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles
+from cocotb.triggers import ClockCycles, Timer
 
 @cocotb.test()
 async def reset_and_controls(dut):
@@ -8,6 +8,8 @@ async def reset_and_controls(dut):
     dut.ena.value = 1
     dut.ui_in.value = 0  # accelerated simulation uses the TESTING parameter
     dut.uio_in.value = 0
+    # Assert reset after time zero so the SRAM model observes CEN going high.
+    await Timer(1, unit="ns")
     dut.reset_n.value = 0
     await ClockCycles(dut.clk, 10)
     dut.reset_n.value = 1

@@ -1,4 +1,0 @@
-RM_IHPSG13_1P_256x16_c2_bm_bist: SRAM macro views (GDS, LEF, Liberty, CDL) copied unchanged from
-the IHP Open PDK (https://github.com/IHP-GmbH/IHP-Open-PDK, ihp-sg13g2/libs.ref/sg13g2_sram),
-licensed under the Apache License, Version 2.0. The Liberty files were unzipped from .lib.gz.
-The behavioural Verilog models in test/sram_model/ come from the same place.

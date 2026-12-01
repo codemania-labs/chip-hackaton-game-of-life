@@ -2,8 +2,7 @@
 `timescale 1ns / 1ps
 
 /*
-The board, stored in an IHP SG13G2 SRAM macro (RM_IHPSG13_1P_256x16_c2_bm_bist: 256 words x 16
-bits, one port, synchronous read). It replaces register_board (two flip-flop boards) and L_main
+The board uses two GF180MCU 256x8 macros as a synchronous 256x16 SRAM. It replaces register_board (two flip-flop boards) and L_main
 (the cell-by-cell scan), which took most of the chip area and limited the board to 15 x 15.
 
 Memory layout: a board row takes W = ceil(col_count / 16) words, bit c % 16 of word c / 16 is
@@ -77,24 +76,27 @@ module sram_board #(
   logic [7:0]  addr;
   logic [15:0] din, dout;
 
-  RM_IHPSG13_1P_256x16_c2_bm_bist u_sram (
-      .A_CLK      (clk),
-      .A_MEN      (men),
-      .A_WEN      (wen),
-      .A_REN      (ren),
-      .A_ADDR     (addr),
-      .A_DIN      (din),
-      .A_DLY      (1'b1),
-      .A_DOUT     (dout),
-      .A_BM       (16'hFFFF),  // always write whole words
-      .A_BIST_CLK (1'b0),      // self test port unused
-      .A_BIST_EN  (1'b0),
-      .A_BIST_MEN (1'b0),
-      .A_BIST_WEN (1'b0),
-      .A_BIST_REN (1'b0),
-      .A_BIST_ADDR(8'b0),
-      .A_BIST_DIN (16'b0),
-      .A_BIST_BM  (16'b0)
+  // GF180 requires CEN high during reset, and holds Q during writes.
+  // Liberty synthesis views omit supply ports. LibreLane connects them through PDN hooks.
+  wire cen_n, write_n;
+  wire [7:0] sram_addr;
+  wire [15:0] sram_din;
+`ifdef SIM
+  // The vendor model samples controls at CLK + 100 ps. Model a 1 ns
+  // clock-to-output delay on RTL drivers so it observes the pre-edge values.
+  assign #1 {cen_n, write_n, sram_addr, sram_din} =
+    {!reset_n || !(men && (wen || ren)), !wen, addr, din};
+`else
+  assign {cen_n, write_n, sram_addr, sram_din} =
+    {!reset_n || !(men && (wen || ren)), !wen, addr, din};
+`endif
+  gf180mcu_fd_ip_sram__sram256x8m8wm1 u_sram_lo (
+      .CLK(clk), .CEN(cen_n), .GWEN(write_n), .WEN(8'h00),
+      .A(sram_addr), .D(sram_din[7:0]), .Q(dout[7:0])
+  );
+  gf180mcu_fd_ip_sram__sram256x8m8wm1 u_sram_hi (
+      .CLK(clk), .CEN(cen_n), .GWEN(write_n), .WEN(8'h00),
+      .A(sram_addr), .D(sram_din[15:8]), .Q(dout[15:8])
   );
 
   // address of word `word` of a row, in the q0 (q1 = 0) or q1 (q1 = 1) half

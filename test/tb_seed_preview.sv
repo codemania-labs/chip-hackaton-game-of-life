@@ -4,7 +4,7 @@ module tb_seed_preview;
   // GY px top and bottom). The SRAM holds each row in W 16-bit words, q1 from word 128 on.
   localparam int N = 42, NN = N * N, CELL = 480 / N, GX = (640 - N * CELL) / 2,
                  GY = (480 - N * CELL) / 2, W = (N + 15) / 16;
-  logic clk = 0, rst_n = 0;
+  logic clk = 0, rst_n;
   logic [7:0] ui_in = 8'h00;
   wire [7:0] uo_out;
   wire [NN-1:0] firing, dying;
@@ -20,11 +20,19 @@ module tb_seed_preview;
   // The board is in the SRAM (behavioural model): bit c % 16 of word r * W + c / 16 is q0 of cell
   // (r, c), the same bit of word 128 + r * W + c / 16 is its q1
   for (genvar r=0; r<N; r++)
-    for (genvar c=0; c<N; c++) begin
-      assign firing[N*r+c] =
-        dut.u_project_datapath.u_sram_board.u_sram.i_SRAM_1P_behavioral_bm_bist.memory[r*W + c/16][c%16];
-      assign dying[N*r+c] =
-        dut.u_project_datapath.u_sram_board.u_sram.i_SRAM_1P_behavioral_bm_bist.memory[128 + r*W + c/16][c%16];
+    for (genvar w=0; w<W; w++) begin : words
+      wire [15:0] q0 = {
+        dut.u_project_datapath.u_sram_board.u_sram_hi.mem[r*W + w],
+        dut.u_project_datapath.u_sram_board.u_sram_lo.mem[r*W + w]
+      };
+      wire [15:0] q1 = {
+        dut.u_project_datapath.u_sram_board.u_sram_hi.mem[128 + r*W + w],
+        dut.u_project_datapath.u_sram_board.u_sram_lo.mem[128 + r*W + w]
+      };
+      for (genvar b=0; b<16 && w*16+b<N; b++) begin : bits
+        assign firing[N*r+w*16+b] = q0[b];
+        assign dying[N*r+w*16+b] = q1[b];
+      end
     end
 
   wire [9:0] x = dut.u_project_datapath.u_vga.pix_x;
@@ -131,6 +139,8 @@ module tb_seed_preview;
   endtask
 
   initial begin
+    // Give the foundry model a real CEN transition before releasing reset.
+    #1 rst_n = 0;
     repeat (4) @(negedge clk);
     rst_n = 1;
     await_load(1);  // game_of_life_ctrl writes NN random bits into the SRAM, then loads the board

@@ -16,8 +16,10 @@
   "PL_TARGET_DENSITY_PCT": 60,
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
-  "//": "The value is in nanoseconds, so 20ns == 50MHz.",
-  "CLOCK_PERIOD": 20,
+  "//": "The value is in nanoseconds, so 25.175 MHz pixel clock.",
+  "CLOCK_PERIOD": 39.72,
+  "SYNTH_STRATEGY": "DELAY 0",
+  "RUN_POST_GRT_RESIZER_TIMING": 1,
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
@@ -31,44 +33,61 @@
   "//": "https://tinytapeout.com/faq/#how-can-i-map-an-additional-external-clock-to-one-of-the-gpios",
   "CLOCK_PORT": "clk",
 
-  "//": "======== IHP SRAM macro RM_IHPSG13_1P_256x16_c2_bm_bist (the board, see sram_board.sv) ========",
-  "//": "Macro views copied from the IHP Open PDK (libs.ref/sg13g2_sram, Apache-2.0) into macro/.",
-  "//": "The SRAM sits in the bottom left corner of the core, flipped (FS) so that its pins (on its",
-  "//": "bottom edge) face up towards the logic. It touches the left core edge: a narrow strip of cell",
-  "//": "rows left of it would have no power stripe (PDN-0179).",
+  "SYNTH_DEFINES": [
+    "GF180_ASIC"
+  ],
   "MACROS": {
-    "RM_IHPSG13_1P_256x16_c2_bm_bist": {
+    "gf180mcu_fd_ip_sram__sram256x8m8wm1": {
       "instances": {
-        "u_project_datapath.u_sram_board.u_sram": { "location": [2.88, 3.78], "orientation": "FS" }
+        "u_project_datapath.u_sram_board.u_sram_lo": {
+          "location": [
+            60,
+            95
+          ],
+          "orientation": "FS"
+        },
+        "u_project_datapath.u_sram_board.u_sram_hi": {
+          "location": [
+            540,
+            95
+          ],
+          "orientation": "FS"
+        }
       },
-      "gds": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist.gds"],
-      "lef": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist.lef"],
+      "gds": [
+        "dir::../macro/gf180mcu_fd_ip_sram__sram256x8m8wm1/gf180mcu_fd_ip_sram__sram256x8m8wm1.gds"
+      ],
+      "lef": [
+        "dir::../macro/gf180mcu_fd_ip_sram__sram256x8m8wm1/gf180mcu_fd_ip_sram__sram256x8m8wm1.lef"
+      ],
+      "spice": [
+        "dir::../macro/gf180mcu_fd_ip_sram__sram256x8m8wm1/gf180mcu_fd_ip_sram__sram256x8m8wm1.cdl"
+      ],
       "lib": {
-        "nom_*": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist_typ_1p20V_25C.lib"],
-        "min_*": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist_fast_1p32V_m55C.lib"],
-        "max_*": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist_slow_1p08V_125C.lib"],
-        "*": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist_typ_1p20V_25C.lib"]
-      },
-      "spice": ["dir::../macro/RM_IHPSG13_1P_256x16_c2_bm_bist/RM_IHPSG13_1P_256x16_c2_bm_bist.cdl"]
+        "*_tt_025C_3v30": [
+          "dir::../macro/gf180mcu_fd_ip_sram__sram256x8m8wm1/gf180mcu_fd_ip_sram__sram256x8m8wm1__tt_025C_3v30.lib"
+        ],
+        "*_ss_125C_3v00": [
+          "dir::../macro/gf180mcu_fd_ip_sram__sram256x8m8wm1/gf180mcu_fd_ip_sram__sram256x8m8wm1__ss_125C_3v00.lib"
+        ],
+        "*_ff_n40C_3v60": [
+          "dir::../macro/gf180mcu_fd_ip_sram__sram256x8m8wm1/gf180mcu_fd_ip_sram__sram256x8m8wm1__ff_n40C_3v60.lib"
+        ]
+      }
     }
   },
-
-  "//": "The SRAM has two supply rails (VDD!, VDDARRAY!) and one ground rail (VSS!).",
   "PDN_MACRO_CONNECTIONS": [
-    "u_project_datapath.u_sram_board.u_sram VPWR VGND VDD! VSS!",
-    "u_project_datapath.u_sram_board.u_sram VPWR VGND VDDARRAY! VSS!"
+    "u_project_datapath\\.u_sram_board\\.u_sram_lo VPWR VGND VDD VSS",
+    "u_project_datapath\\.u_sram_board\\.u_sram_hi VPWR VGND VDD VSS"
   ],
-
-  "//": "The SRAM's power pins are Metal4 columns, the core PDN stripes are TopMetal1: pdn_cfg.tcl adds",
-  "//": "Metal5 stripes over the macro to join them (as in splinedrive/kianv-sv32-tt-linux-soc).",
-  "PDN_CFG": "dir::pdn_cfg.tcl",
+  "//": "The SRAM power ports are on Metal3. Connect them to the tile Metal4 stripes.",
+  "PDN_VERTICAL_LAYER": "Metal4",
+  "PDN_HORIZONTAL_LAYER": "Metal3",
   "FP_MACRO_HORIZONTAL_HALO": 5,
   "FP_MACRO_VERTICAL_HALO": 5,
-
-  "//": "Magic extracts the SRAM from its abstract view, and flags DRC errors inside the macro;",
-  "//": "the Tiny Tapeout precheck runs the full KLayout DRC deck on the final GDS instead.",
-  "MAGIC_EXT_ABSTRACT_CELLS": ["RM_IHPSG13_.*"],
-  "ERROR_ON_MAGIC_DRC": false,
+  "MAGIC_EXT_ABSTRACT_CELLS": [
+    "gf180mcu_fd_ip_sram__sram256x8m8wm1"
+  ],
 
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
 
@@ -77,6 +96,7 @@
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
 
   "//": "Save some time",
+  "PRIMARY_GDSII_STREAMOUT_TOOL": "klayout",
   "RUN_KLAYOUT_XOR": 0,
   "RUN_KLAYOUT_DRC": 0,
 
