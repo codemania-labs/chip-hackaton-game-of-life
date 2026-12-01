@@ -78,6 +78,9 @@
     "u_project_datapath\\.u_sram_board\\.u_sram_lo VPWR VGND VDD VSS",
     "u_project_datapath\\.u_sram_board\\.u_sram_hi VPWR VGND VDD VSS"
   ],
+  "//": "The SRAM power ports are on Metal3. Connect them to the tile Metal4 stripes.",
+  "PDN_VERTICAL_LAYER": "Metal4",
+  "PDN_HORIZONTAL_LAYER": "Metal3",
   "FP_MACRO_HORIZONTAL_HALO": 5,
   "FP_MACRO_VERTICAL_HALO": 5,
   "MAGIC_EXT_ABSTRACT_CELLS": [
