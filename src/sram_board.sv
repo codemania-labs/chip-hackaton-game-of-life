@@ -77,6 +77,7 @@ module sram_board #(
   logic [15:0] din, dout;
 
   // GF180 requires CEN high during reset, and holds Q during writes.
+  // Liberty synthesis views omit supply ports. LibreLane connects them through PDN hooks.
   wire cen_n, write_n;
   wire [7:0] sram_addr;
   wire [15:0] sram_din;
@@ -91,11 +92,11 @@ module sram_board #(
 `endif
   gf180mcu_fd_ip_sram__sram256x8m8wm1 u_sram_lo (
       .CLK(clk), .CEN(cen_n), .GWEN(write_n), .WEN(8'h00),
-      .A(sram_addr), .D(sram_din[7:0]), .Q(dout[7:0]), .VDD(), .VSS()
+      .A(sram_addr), .D(sram_din[7:0]), .Q(dout[7:0])
   );
   gf180mcu_fd_ip_sram__sram256x8m8wm1 u_sram_hi (
       .CLK(clk), .CEN(cen_n), .GWEN(write_n), .WEN(8'h00),
-      .A(sram_addr), .D(sram_din[15:8]), .Q(dout[15:8]), .VDD(), .VSS()
+      .A(sram_addr), .D(sram_din[15:8]), .Q(dout[15:8])
   );
 
   // address of word `word` of a row, in the q0 (q1 = 0) or q1 (q1 = 1) half
