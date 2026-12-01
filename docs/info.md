@@ -44,7 +44,7 @@ The `uio` pins are unused. VGA outputs use the standard Tiny Tapeout mapping: `u
 
 `project_controller` coordinates start, stop, reset and generation timing. `Input` synchronizes and debounces the buttons; `sim_speed` and `next_iter_countdown` set the update rate. Stop during a generation lets it finish before pausing.
 
-`game_of_life_ctrl` sends the initial pattern to `sram_board`, which stores the two cell state planes in an IHP SRAM. The SRAM board computes each generation row by row using `L_decider`. Generation updates are scheduled during VGA vertical blanking.
+`game_of_life_ctrl` sends the initial pattern to `sram_board`, which stores the two cell state planes in two GF180MCU D 256 x 8 SRAM macros connected in parallel. The SRAM board computes each generation row by row using `L_decider`. Generation updates are scheduled during VGA vertical blanking. The physical build uses the 3.3 V timing views and a 3 x 4 GF180 Tiny Tapeout tile allocation.
 
 The VGA modules generate the synchronization signals, map pixels to cells and display firing cells in white and other cells in black. The design runs at 25.175 MHz; available simulation rates range from 0.25 to 20 generations per second, with a default of 4. Playground can run slower than real time; leave Start (`ui_in[5]`) high until it is sampled, then return it low.
 
